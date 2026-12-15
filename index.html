@@ -853,7 +853,7 @@ function startShot(){
   MODE='shot';TON=false;clearInterval(tmr);clearInterval(SG.clock);RP=null;if(raf){cancelAnimationFrame(raf);raf=0}
   const seen=new Set(),pick=[];shuf(REC).forEach(r=>{if(pick.length<4&&!seen.has(r[1])){seen.add(r[1]);pick.push(r)}});
   SG.q=pick.map(r=>({t:r[0],a:r[1],o:shuf([r[1]].concat(r[2]))}));SG.i=0;SG.res=[];SG.total=0;SG.busy=false;SG.tk++;
-  $('gtitle').textContent='Bacanje kugle';$('date').textContent='4 pitanja: do 7 m za točan odgovor, ovisno o brzini';
+  $('gtitle').textContent='Bacanje kugle';$('date').textContent='4 pitanja: 7 m za odgovor u prve 4 s, zatim se rezultat smanjuje za 0,2 m svakih 0,5 s';
   $('mini').style.display='none';document.querySelector('.meter').style.display='none';
   $('pips').innerHTML='<i class="pip"></i>'.repeat(4);$('pips').style.gap='';
   shotScene(null);shotAsk();
@@ -886,7 +886,8 @@ function shotPick(k,btn,timedOut=false){
   if(SG.busy)return;SG.busy=true;clearInterval(SG.clock);
   const q=SG.q[SG.i],elapsed=Math.min(20,Math.max(0,(performance.now()-SG.startedAt)/1000));
   const ok=!timedOut&&q.o[k]===q.a,last=SG.i>=3;
-  const meters=ok?Math.round((7*(1-elapsed/20))*10)/10:0;
+  const steps=Math.max(0,Math.floor((elapsed-4+1e-9)*2));
+  const meters=ok?Math.max(0,Math.round((7-steps*0.2)*10)/10):0;
   SG.total=Math.round((SG.total+meters)*10)/10;
   SG.res.push({ok,pick:timedOut?'Vrijeme je isteklo':q.o[k],meters,elapsed:Math.round(elapsed*10)/10});
   document.querySelectorAll('#card .opt').forEach(b=>{b.disabled=true;if(q.o[+b.dataset.k]===q.a)b.classList.add('good');else if(b===btn)b.classList.add('bad')});
@@ -911,7 +912,7 @@ function shotThrow(){
 function shotDone(){
   clearInterval(SG.clock);
   const m=SG.total,ok=SG.res.filter(r=>r.ok).length;
-  $('card').innerHTML='<p class="mute">Mini igra je završena</p><h2>'+(m?'Kugla je doletjela do '+cm(m)+' m':'Prekršaj: kugla nije doletjela daleko')+'</h2><p class="mute">'+ok+' od 4 točna odgovora. Svaki točan odgovor vrijedi do 7 m, a bodovi padaju s vremenom odgovora.</p><ol class="rev">'
+  $('card').innerHTML='<p class="mute">Mini igra je završena</p><h2>'+(m?'Kugla je doletjela do '+cm(m)+' m':'Prekršaj: kugla nije doletjela daleko')+'</h2><p class="mute">'+ok+' od 4 točna odgovora. Točan odgovor u prve 4 sekunde vrijedi 7 m; nakon toga rezultat se smanjuje za 0,2 m svakih 0,5 sekundi. Vrijeme za odgovor je 20 sekundi.</p><ol class="rev">'
    +SG.q.map((q,i)=>{const r=SG.res[i];return '<li><div class="rq">'+(i+1)+'. '+esc(q.t)+'</div><div>Tvoj odgovor: <b>'+esc(r.pick)+'</b> '+(r.ok?'(+'+cm(r.meters)+' m; '+String(r.elapsed).replace('.',',')+' s)':'(0 m), točno: '+esc(q.a))+'</div></li>'}).join('')
    +'</ol><button class="btn" id="sagain" style="margin-top:14px">Igraj ponovno</button><button class="ghost" id="sreplay">Ponovi animaciju bacanja</button><button class="ghost" id="smenu">Izbornik</button>';
   $('sagain').onclick=startShot;$('smenu').onclick=showMenu;$('sreplay').onclick=shotThrow;
