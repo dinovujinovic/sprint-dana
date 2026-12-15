@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Sprint dana: sportski kviz na 800 m</title>
-<meta name="claude:search" content="Dnevni sportski kviz s 8 pitanja u kojima se procjenjuje broj. Što je odgovor bliži točnom, atletičar na stazi pretrči više od 100 m, ukupno najviše 800 m. Predložak u stilu Wordlea s novim pitanjima svaki dan, trkač u low-poly stilu igara za 64 bita s kamerom sa strane, plava atletska staza te početna stranica u stilu otvaranja olimpijskih igara, mini igra Bacanje kugle, postolje sa zastorima i suparnici, slobodna utrka od 5000 i 10 000 m, tajmer od 30 sekundi, krivulja točnosti odgovora drugih igrača, profil, povijest rezultata i grupe prijatelja. Pitanja od lakih do vrlo teških, medalje za 700, 750 i 800 m.">
+<meta name="claude:search" content="Dnevni sportski kviz s 8 pitanja u kojima se procjenjuje broj. Što je odgovor bliži točnom, atletičar na stazi pretrči više od 100 m, ukupno najviše 800 m. Predložak u stilu Wordlea s novim pitanjima svaki dan, trkač u low-poly stilu igara za 64 bita s kamerom sa strane, plava atletska staza te početna stranica u stilu otvaranja olimpijskih igara, mini igra Bacanje kugle, postolje sa zastorima i suparnici, slobodna utrka od 5000 i 10 000 m, tajmer od 30 sekundi, krivulja točnosti odgovora drugih igrača, profil, povijest rezultata i grupe prijatelja. Pitanja od lakih do vrlo teških, medalje prema poretku u grupi.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0b1a4a">
@@ -163,7 +163,7 @@ i.sq{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:
     <button class="go go2" id="free">Slobodna utrka: 5000 m ili 10 000 m</button>
     <button class="go go2" id="shot">Mini igra: Bacanje kugle</button>
     
-    <div class="meds"><span><i class="md g"></i>zlato 800 m</span><span><i class="md s"></i>srebro 750 m</span><span><i class="md b"></i>bronca 700 m</span></div>
+    <div class="meds"><span><i class="md g"></i>1. mjesto – zlato</span><span><i class="md s"></i>2. mjesto – srebro</span><span><i class="md b"></i>3. mjesto – bronca</span></div>
   </div>
   <div class="ic ic2" id="ic2">
     <h2 class="ititle">Slobodna utrka</h2>
@@ -370,7 +370,16 @@ function parse(s){s=s.trim().replace(/\s/g,'').replace(/\.$/,'');if(/^\d{1,3}(\.
 const fmt=(n,q)=>q.year?Math.round(n)+'.':n.toLocaleString('hr-HR',{maximumFractionDigits:2});
 const MSG={100:'Pogodak u metu!',80:'Gotovo savršeno!',50:'Vrlo blizu!',30:'Solidno, ali može bolje.',10:'Daleko, ali ipak koračić naprijed.',0:'Promašaj, ostaješ na mjestu.'};
 const EMO={0:'⬜',10:'🟥',30:'🟧',50:'🟨',80:'🟩',100:'🟦'};
-const rate=d=>d>=TRACK?'🥇 Zlatna medalja':d>=TRACK*15/16?'🥈 Srebrna medalja':d>=TRACK*7/8?'🥉 Brončana medalja':'Bez medalje, ali dobar trening';
+function comparisonScores(){
+  const group=RIV.filter(r=>Array.isArray(r.answers)&&r.answers.length).map(r=>r.answers.reduce((sum,a)=>sum+(Number(a?.m)||0),0));
+  if(group.length)return{scores:group,source:'grupi'};
+  const history=Object.entries(typeof allDays==='function'?allDays():{}).filter(([day,v])=>day!==KEY&&Number.isFinite(Number(v?.t))).map(([,v])=>Number(v.t));
+  return{scores:history,source:'tvojim prijašnjim rezultatima'};
+}
+function rankInfo(d){const c=comparisonScores(),ahead=c.scores.filter(v=>v>d).length,place=ahead+1;
+  return{...c,ahead,place,medal:c.scores.length?(ahead===0?'🥇 Zlatna':ahead===1?'🥈 Srebrna':ahead===2?'🥉 Brončana':''):'',label:c.scores.length?(ahead===0?'Zlatna medalja':ahead===1?'Srebrna medalja':ahead===2?'Brončana medalja':'4. mjesto ili niže'):'Osobni rezultat'};
+}
+const rate=d=>{const r=rankInfo(d);return r.medal?r.medal+' medalja':r.label};
 
 function load(){try{const v=JSON.parse(localStorage.getItem(SK));return v&&Array.isArray(v.res)?v.res:[]}catch(e){return[]}}
 function save(){if(MODE!=='daily')return;try{localStorage.setItem(SK,JSON.stringify({res:st.res}))}catch(e){}}
@@ -384,7 +393,7 @@ $('of').textContent=' / '+TRACK+' m';
 $('date').textContent=now.toLocaleDateString('hr-HR',{weekday:'long',day:'numeric',month:'long'});
 function initPips(){$('pips').innerHTML='<i class="pip"></i>'.repeat(N);$('pips').style.gap=N>20?'1px':''}
 initPips();
-function initLegend(){$('legend').innerHTML=TIERS.map(t=>'<li>Odstupanje do '+Math.round(t.max*100)+' % od točnog odgovora: +'+t.m+' m</li>').join('')+'<li>Veće odstupanje: ostaješ na mjestu (0 m)</li><li>Medalje: zlato za '+TRACK+' m, srebro za '+Math.round(TRACK*15/16)+' m, bronca za '+Math.round(TRACK*7/8)+' m</li>'}
+function initLegend(){$('legend').innerHTML=TIERS.map(t=>'<li>Odstupanje do '+Math.round(t.max*100)+' % od točnog odgovora: +'+t.m+' m</li>').join('')+'<li>Veće odstupanje: ostaješ na mjestu (0 m)</li><li>Medalje se dodjeljuju prema poretku u grupi: 1. zlato, 2. srebro, 3. bronca, 4. mjesto i niže bez medalje.</li>'}
 initLegend();
 
 /* ===== SCENA: staza u stilu 64/128-bitnih igara, pogled sa strane, kamera prati trkača ===== */
@@ -492,17 +501,10 @@ function moveRivals(k,snap){
   if(snap||REDUCED)draw();else kick();
 }
 let REPID=0;
-const medOf=t=>t>=TRACK?1:t>=TRACK*15/16?2:t>=TRACK*7/8?3:0;
-/* poredak za postolje: 0 = igrač, 1..3 = suparnici. Ako netko ima medalju, mjesto određuje medalja (ostali popunjavaju slobodna mjesta po metrima);
-   ako nitko nema medalju, poredak je jednostavno prema prijeđenim metrima. */
+/* Poredak i medalje određuju se isključivo prema metrima u grupi. */
 function podiumOrder(){
-  const tot=[dist()].concat(RC.map(c=>c[N]||0)),order=tot.map((_,i)=>i).sort((a,b)=>tot[b]-tot[a]||a-b),slots=[null,null,null],side=[];
-  if(!tot.some(t=>medOf(t)))order.forEach((r,k)=>{if(k<3)slots[k]=r;else side.push(r)});
-  else{
-    const rest=[];
-    order.forEach(r=>{const m=medOf(tot[r]);let p=m?m-1:-1;while(p>=0&&p<3&&slots[p]!==null)p++;if(p>=0&&p<3)slots[p]=r;else rest.push(r)});
-    rest.forEach(r=>{const p=slots.indexOf(null);if(p>=0)slots[p]=r;else side.push(r)});
-  }
+  const tot=[dist()].concat(RC.map(c=>c[N]||0)),order=tot.map((_,i)=>i).sort((a,b)=>tot[b]-tot[a]||a-b),slots=order.slice(0,3),side=order.slice(3);
+  while(slots.length<3)slots.push(null);
   return{tot,order,slots,side};
 }
 function podiumDraw(){
@@ -517,8 +519,7 @@ function podiumDraw(){
   };
   o.slots.forEach((r,i)=>{if(r!==null)put(r,XS[i],fl-HS[i])});
   o.side.forEach((r,k)=>put(r,408-k*60,fl));
-  const pm=medOf(o.tot[0]),ps=o.slots.indexOf(0),any=o.tot.some(t=>medOf(t)>0),
-  msg=!any?'Nitko nije dosegao medalju. Poredak po metrima: '+(o.order.indexOf(0)+1)+'. mjesto':pm?['','Zlatna','Srebrna','Brončana'][pm]+' medalja, '+(ps+1)+'. mjesto':ps<0?'Bez medalje: stojiš uz postolje':'Bez medalje, ali na postolju: '+(ps+1)+'. mjesto';
+  const rank=rankInfo(o.tot[0]),ps=o.order.indexOf(0),msg=rank.medal?rank.medal+' medalja — '+rank.place+'. mjesto u '+(rank.source==='grupi'?'grupi':'osobnom poretku'):rank.scores.length?'4. mjesto ili niže — '+rank.place+'. mjesto, nastavi se truditi':'Nema usporednih rezultata — ovo je tvoj početni osobni rezultat.';
   cx.font='bold 14px system-ui,sans-serif';const mw=cx.measureText(msg).width+24;
   cx.fillStyle='rgba(8,12,34,.65)';cx.fillRect(240-mw/2,8,mw,24);cx.fillStyle='#f5c84b';cx.fillText(msg,240,25);
 }
@@ -581,22 +582,17 @@ function submit(timeout){
   const q=Q[st.res.length],m=g==null?0:score(q,g);
   st.res.push({g,m});save();if(st.res.length>=N&&MODE==='daily')syncDay();setMeter();moveRunner(dist(),m);moveRivals(st.res.length);renderFeedback(q,g,m);
 }
-function normal(r){return Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r())}
-/* PROBNI PODACI: izmišljeni odgovori drugih igrača. Stvarne zamijeni tako da pitanju dodaš others:[...] */
-function othersFor(q){
-  if(q.others)return q.others;
-  const r=rng(seedOf(q.q)),s=q.scale||q.a,mu=q.a*(1+(r()-.5)*.2);
-  return Array.from({length:60},()=>+Math.max(0,mu+normal(r)*.22*s).toFixed(Number.isInteger(q.a)?0:2));
-}
+/* Krivulja koristi isključivo stvarne odgovore članova grupe. Bez stvarnih podataka ne prikazujemo izmišljenu raspodjelu. */
 const acc=(q,v)=>Math.max(0,1-Math.abs(v-q.a)/(q.scale||q.a)/.4)*100;
-/* krivulja točnosti: x = točnost odgovora (lijevo gori, desno bolji, 100 = točno), vrh = najčešća točnost igrača */
 function chart(q,g){
-  const o=othersFor(q),n=o.length,A=o.map(v=>acc(q,v)),mu=A.reduce((s,v)=>s+v,0)/n,sd=Math.sqrt(A.reduce((s,v)=>s+(v-mu)**2,0)/n)||8,ga=g==null?null:acc(q,g),X=v=>10+v*2.8,pts=[];
+  const qi=st.res.length-1,o=RIV.map(r=>r.answers[qi]).filter(a=>a&&a.g!==null&&a.g!==undefined&&Number.isFinite(Number(a.g))).map(a=>Number(a.g));
+  if(!o.length)return '<p class="mute" style="margin-top:8px">Krivulja će se prikazati kada budu dostupni stvarni odgovori članova tvoje grupe. Probni podaci nisu prikazani.</p>';
+  const n=o.length,A=o.map(v=>acc(q,v)),mu=A.reduce((s,v)=>s+v,0)/n,sd=Math.sqrt(A.reduce((s,v)=>s+(v-mu)**2,0)/n)||8,ga=g==null?null:acc(q,g),X=v=>10+v*2.8,pts=[];
   for(let i=0;i<=80;i++){const x=100*i/80;pts.push(X(x).toFixed(1)+','+(88-Math.exp(-((x-mu)**2)/(2*sd*sd))*60).toFixed(1))}
-  const pct=m=>Math.round(o.filter(v=>score(q,v)===m).length/n*100),better=Math.round(A.filter(v=>v<ga).length/n*100),
-  tx=(x,y,t,z)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" style="font:600 '+(z||11)+'px system-ui,sans-serif;fill:var(--ink)">'+t+'</text>',
+  const pct=m=>Math.round(o.filter(v=>score(q,v)===m).length/n*100),better=ga==null?0:Math.round(A.filter(v=>v<ga).length/n*100),
+  tx=(x,y,t,z)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" style="font:600 '+(z||11)+'px system-ui,sans-serif;fill:var(--ink)"> '+t+'</text>',
   cp='style="font:600 10px system-ui,sans-serif;fill:var(--mute)"';
-  return '<svg class="chart" viewBox="0 0 300 108" role="img" aria-label="Krivulja točnosti odgovora drugih igrača">'
+  return '<svg class="chart" viewBox="0 0 300 108" role="img" aria-label="Krivulja stvarnih odgovora članova grupe">'
    +'<path d="M10,88 L'+pts.join(' L')+' L290,88 Z" style="fill:var(--track);fill-opacity:.22;stroke:var(--track);stroke-width:2"/>'
    +'<line x1="10" x2="290" y1="88" y2="88" style="stroke:var(--line)"/>'
    +[50,75,87.5,95].map(b=>'<line x1="'+X(b)+'" x2="'+X(b)+'" y1="82" y2="94" style="stroke:var(--line)"/>').join('')
@@ -605,7 +601,7 @@ function chart(q,g){
    +'<circle cx="'+X(mu)+'" cy="28" r="3.5" style="fill:var(--track)"/>'
    +'<text x="10" y="10" '+cp+'>← gori odgovori</text><text x="290" y="10" text-anchor="end" '+cp+'>bolji odgovori →</text></svg>'
    +'<div class="chips">'+[0,10,30,50,80,100].map(m=>'<span class="chip t'+m+'">+'+m+' m <b>'+pct(m)+' %</b></span>').join('')+'</div>'
-   +'<p class="mute" style="margin-top:8px">Vrh krivulje je najčešća točnost odgovora igrača. Točno je odgovorilo '+pct(100)+' % igrača, a bolji si od '+better+' % njih. Probni podaci: odgovori drugih za sada su izmišljeni.</p>';
+   +'<p class="mute" style="margin-top:8px">Prikazano je '+n+' stvarnih odgovora članova tvoje grupe. Vrh krivulje označava najčešću točnost odgovora.</p>';
 }
 function table(q,m){
   const s=q.scale||q.a,f=v=>fmt(v,q);
@@ -620,21 +616,20 @@ function renderFeedback(q,g,m){
    +(q.info?'<p class="info">'+q.info+'</p>':'')+chart(q,g)+table(q,m)+'<button class="btn" id="next">'+(last?'Prikaži rezultat':'Sljedeće pitanje')+'</button>';
   $('next').onclick=()=>{if(Date.now()-fbAt<600)return;last?renderDone():renderAsk()};
 }
-/* PROBNI PODACI: izmišljeni ukupni rezultati drugih igrača (m). Stvarne upiši u TOTALS, npr. [320,450,610,...] */
-const TOTALS=[];
+/* Gaussova krivulja ukupnih rezultata koristi stvarne rezultate grupe; bez njih prikazuje osobnu povijest. */
 function totalChart(d){
-  const r=rng(seedOf(KEY+'total')),o=TOTALS.length?TOTALS:Array.from({length:300},()=>Math.round(Math.min(TRACK,Math.max(0,TRACK*.45+normal(r)*TRACK*.18))/10)*10),
-  n=o.length,mu=o.reduce((s,v)=>s+v,0)/n,sd=Math.sqrt(o.reduce((s,v)=>s+(v-mu)**2,0)/n)||1,X=v=>10+v/TRACK*280,cl=v=>Math.min(284,Math.max(14,X(v))),pts=[];
+  const c=comparisonScores(),o=c.scores,n=o.length;
+  if(!n)return '<p class="mute">Još nema stvarnih grupnih ni prijašnjih osobnih rezultata za Gaussovu krivulju. Ona će se prikazati čim budu dostupni podaci.</p>';
+  const mu=o.reduce((s,v)=>s+v,0)/n,sd=Math.sqrt(o.reduce((s,v)=>s+(v-mu)**2,0)/n)||Math.max(1,TRACK*.025),X=v=>10+v/TRACK*280,cl=v=>Math.min(284,Math.max(14,X(v))),pts=[];
   for(let i=0;i<=80;i++){const x=TRACK*i/80;pts.push(X(x).toFixed(1)+','+(88-Math.exp(-((x-mu)**2)/(2*sd*sd))*64).toFixed(1))}
-  const T='style="font:600 11px system-ui,sans-serif;fill:var(--ink)" text-anchor="middle"',
-  ln=(v,c,da)=>'<line x1="'+X(v)+'" x2="'+X(v)+'" y1="20" y2="88" style="stroke:'+c+';stroke-width:2;stroke-dasharray:'+da+'"/>',
-  M=[[TRACK*7/8,'#b8793a','🥉'],[TRACK*15/16,'#9aa4b5','🥈'],[TRACK,'#e0a526','🥇']];
-  return '<svg class="chart" viewBox="0 0 300 108" role="img" aria-label="Raspodjela ukupnih rezultata drugih igrača">'
+  const T='style="font:600 11px system-ui,sans-serif;fill:var(--ink)" text-anchor="middle"';
+  return '<svg class="chart" viewBox="0 0 300 108" role="img" aria-label="Gaussova krivulja stvarnih rezultata">'
    +'<path d="M10,88 L'+pts.join(' L')+' L290,88 Z" style="fill:var(--track);fill-opacity:.22;stroke:var(--track);stroke-width:2"/>'
    +'<line x1="10" x2="290" y1="88" y2="88" style="stroke:var(--line)"/>'
-   +M.map(m=>ln(m[0],m[1],'3 3')+'<text x="'+cl(m[0])+'" y="13" '+T+'>'+m[2]+'</text>').join('')
-   +ln(d,'var(--ink)','none')+'<text x="'+(cl(d)>230?Math.min(cl(d)+6,296):cl(d))+'" y="104" '+T.replace('middle',cl(d)>230?'end':'middle')+'>ti: '+d+' m</text></svg>'
-   +'<p class="mute">Prosječan rezultat igrača: <b>'+Math.round(mu)+' m</b>. Bolji si od '+Math.round(o.filter(v=>v<d).length/n*100)+' % igrača. Probni podaci: rezultati drugih za sada su izmišljeni.</p>';
+   +'<line x1="'+cl(d)+'" x2="'+cl(d)+'" y1="20" y2="88" style="stroke:var(--ink);stroke-width:2;stroke-dasharray:3 3"/>'
+   +'<text x="'+cl(d)+'" y="104" '+T+'>ti: '+d+' m</text>'
+   +'<circle cx="'+cl(mu)+'" cy="'+(88-64)+'" r="3.5" style="fill:var(--track)"/></svg>'
+   +'<p class="mute">Prosjek '+(c.source==='grupi'?'članova grupe':'tvojih prijašnjih rezultata')+': <b>'+Math.round(mu)+' m</b>. Uspoređeno je '+n+' stvarnih rezultata. Bolji si od '+Math.round(o.filter(v=>v<d).length/n*100)+' % usporednih rezultata.</p>';
 }
 /* po jedan primjer odgovora za svaki razred metara (na strani na kojoj je igrač pogriješio); vraća samo razrede koji su za to pitanje mogući */
 function examples(q,g){
@@ -697,10 +692,9 @@ async function savePlayer(){
 }
 async function syncDay(){if(!ACC.ok)return;ACC.me.days=allDays();await savePlayer()}
 function paintProfile(){const L=ACC.me.nick||(ACC.id?'Postavi profil':'Prijava'),A=avOf(ACC.me.avatar);$('pav').src=A;$('ipav').src=A;$('plabel').textContent=L;$('iplabel').textContent=L;if(window.SprintData?.syncAccountUI)window.SprintData.syncAccountUI()}
-const medal=t=>t>=TRACK?'🥇':t>=TRACK*15/16?'🥈':t>=TRACK*7/8?'🥉':'';
 function histHTML(){
   const D=allDays(),ks=Object.keys(D).sort().reverse();
-  return ks.length?'<ul class="hist">'+ks.map(k=>'<li><span>'+new Date(k+'T12:00:00').toLocaleDateString('hr-HR',{day:'numeric',month:'short',year:'numeric'})+'</span><span>'+D[k].r.map(m=>'<i class="sq t'+m+'"></i>').join('')+'</span><b>'+medal(D[k].t)+' '+D[k].t+' m</b></li>').join('')+'</ul>':'<p class="mute">Još nema odigranih dana.</p>';
+  return ks.length?'<ul class="hist">'+ks.map(k=>'<li><span>'+new Date(k+'T12:00:00').toLocaleDateString('hr-HR',{day:'numeric',month:'short',year:'numeric'})+'</span><span>'+D[k].r.map(m=>'<i class="sq t'+m+'"></i>').join('')+'</span><b>'+D[k].t+' m</b></li>').join('')+'</ul>':'<p class="mute">Još nema odigranih dana.</p>';
 }
 async function loadGroup(code){
   const sn=await ACC.db.doc('groups/'+code).get();if(!sn.exists)return null;const g=sn.data();
