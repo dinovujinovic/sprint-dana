@@ -162,7 +162,7 @@ i.sq{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:
     <button class="go" id="go">Započni današnju utrku</button>
     <button class="go go2" id="free">Slobodna utrka: 5000 m ili 10 000 m</button>
     <button class="go go2" id="shot">Mini igra: Bacanje kugle</button>
-    <button class="go go2" id="prac2" hidden>Odigraj današnja pitanja ponovno</button>
+    
     <div class="meds"><span><i class="md g"></i>zlato 800 m</span><span><i class="md s"></i>srebro 750 m</span><span><i class="md b"></i>bronca 700 m</span></div>
   </div>
   <div class="ic ic2" id="ic2">
@@ -191,6 +191,7 @@ i.sq{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:
 
   <details class="how"><summary>Kako se boduje</summary><ul id="legend"></ul></details>
 </main>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./sprint-dana-supabase.js"></script>
 <script>
@@ -444,14 +445,22 @@ function runner(px,p,a,J,S,F){J=J||JE;S=S||SHN;F=F||SHF;
   arm(P[0],SKN);
 }
 const ME={x:X0,tx:X0,ph:0,amp:0};
-/* Suparnici trče prema odgovorima drugih osoba (za sada izmišljena lista othersFor). Stvarne odgovore ubaci u rivalAnswer. */
+/* Suparnici su stvarni članovi korisnikove grupe. Bez grupe ili drugih članova igrač trči sam. */
 const WH=['#ffffff','#cfd6e6','#8d96a8'],WF=['#cfd6e6','#9aa4b5','#6c7689'];
-const RIV=[{n:'Marko',J:['#ffb3b3','#e63946','#a01c27'],S:WH,F:WF,gy:140,sc:.66},{n:'Ivana',J:['#b6f5c9','#2fbf71','#1a7a47'],S:WH,F:WF,gy:152,sc:.75},{n:'Luka',J:['#e0c8ff','#9b5de5','#6a3aa8'],S:WH,F:WF,gy:165,sc:.85}];
-const OFF=[-34,-68,-102];
-const RV=RIV.map(()=>({x:X0,tx:X0,ph:0,amp:0}));
-let raf=0,last=0,RP=null,RC=[];
-const rivalAnswer=(r,i,o)=>o[(r*13+i*7+SEED)%o.length];
-function buildRivals(){RC=RIV.map(()=>[0]);Q.forEach((q,i)=>{const o=othersFor(q);RIV.forEach((_,r)=>RC[r].push(RC[r][i]+score(q,rivalAnswer(r,i,o))))})}
+const RIVAL_STYLES=[
+  {J:['#ffb3b3','#e63946','#a01c27'],gy:140,sc:.66},
+  {J:['#b6f5c9','#2fbf71','#1a7a47'],gy:152,sc:.75},
+  {J:['#e0c8ff','#9b5de5','#6a3aa8'],gy:165,sc:.85}
+];
+let RIV=[],OFF=[],RV=[],raf=0,last=0,RP=null,RC=[];
+function configureRivals(people){
+  RIV=(people||[]).slice(0,3).map((person,i)=>({...RIVAL_STYLES[i],n:person.nickname||'Igrač',answers:Array.isArray(person.answers)?person.answers:[],S:WH,F:WF}));
+  OFF=RIV.map((_,i)=>-34*(i+1));
+  RV=RIV.map(()=>({x:X0,tx:X0,ph:0,amp:0}));
+}
+function buildRivals(){
+  RC=RIV.map(r=>{let total=0;const line=[0];for(let i=0;i<N;i++){total+=Number(r.answers[i]?.m)||0;line.push(total)}return line;});
+}
 function initMini(){
   const col=['#ffd23f'].concat(RIV.map(r=>r.J[1])),nm=['Ti'].concat(RIV.map(r=>r.n));
   $('mini').innerHTML='<div class="mt">'+col.map(c=>'<i style="background:'+c+'"></i>').join('')+'</div><div class="mleg">'+nm.map((n,i)=>'<span><b style="background:'+col[i]+'"></b>'+n+'</span>').join('')+'</div>';
@@ -487,7 +496,7 @@ const medOf=t=>t>=TRACK?1:t>=TRACK*15/16?2:t>=TRACK*7/8?3:0;
 /* poredak za postolje: 0 = igrač, 1..3 = suparnici. Ako netko ima medalju, mjesto određuje medalja (ostali popunjavaju slobodna mjesta po metrima);
    ako nitko nema medalju, poredak je jednostavno prema prijeđenim metrima. */
 function podiumOrder(){
-  const tot=[dist()].concat(RC.map(c=>c[N])),order=[0,1,2,3].sort((a,b)=>tot[b]-tot[a]||a-b),slots=[null,null,null],side=[];
+  const tot=[dist()].concat(RC.map(c=>c[N]||0)),order=tot.map((_,i)=>i).sort((a,b)=>tot[b]-tot[a]||a-b),slots=[null,null,null],side=[];
   if(!tot.some(t=>medOf(t)))order.forEach((r,k)=>{if(k<3)slots[k]=r;else side.push(r)});
   else{
     const rest=[];
@@ -648,13 +657,11 @@ function renderDone(){
   $('card').innerHTML='<p class="mute">Utrka je završena</p><h2>'+d+' od '+TRACK+' m: '+rate(d)+'</h2>'
    +totalChart(d)+'<textarea id="share" rows="4" readonly aria-label="Rezultat za dijeljenje"></textarea>'
    +'<button class="btn" id="copy">Kopiraj rezultat</button><h3 class="rh">Pregled pitanja</h3>'+review()
-   +(daily?'<p class="mute" style="margin-top:14px">Nova pitanja dolaze sutra.</p><button class="btn" id="prac" style="margin-top:8px">Igraj ponovno (vježba, ne računa se)</button><button class="ghost" id="reset">Obriši današnji rezultat i počni ispočetka</button>':'<button class="btn" id="again" style="margin-top:14px">Nova slobodna utrka</button>')
+   +(daily?'<p class="mute" style="margin-top:14px">Dnevni izazov je završen. Nova utrka dostupna je sutra.</p>':'<button class="btn" id="again" style="margin-top:14px">Nova slobodna utrka</button>')
    +'<button class="ghost" id="menu2">Izbornik</button>';
   $('share').value=txt;
   $('copy').onclick=async()=>{const b=$('copy');try{await navigator.clipboard.writeText(txt);b.textContent='Kopirano'}catch(e){$('share').select();try{document.execCommand('copy');b.textContent='Kopirano'}catch(_){b.textContent='Označi tekst i kopiraj ga ručno'}}};
-  if(daily)$('prac').onclick=()=>startGame('free',0,dailyQuestions());
-  if(daily)$('reset').onclick=()=>{try{Object.keys(localStorage).filter(k=>k.startsWith(SK)).forEach(k=>localStorage.removeItem(k))}catch(e){}startGame('daily')};
-  else $('again').onclick=()=>startGame('free',N);
+  if(!daily)$('again').onclick=()=>startGame('free',N);
   $('menu2').onclick=showMenu;
   result(TON);
 }
@@ -766,9 +773,12 @@ async function ceremony(){
   $('skip').hidden=true;startGame('daily');openGates();
 }
 const DN=dailyQuestions().length;
-function goLabel(){const n=load().length;$('go').textContent=n>=DN?'Pogledaj današnji rezultat':n?'Nastavi utrku':'Započni današnju utrku';$('prac2').hidden=n<DN}
-function startGame(mode,n,qs){
+function goLabel(){const n=load().length;$('go').textContent=n>=DN?'Pogledaj današnji rezultat':n?'Nastavi utrku':'Započni današnju utrku'}
+async function startGame(mode,n,qs){
   MODE=mode;TON=true;clearInterval(tmr);
+  let groupRivals=[];
+  if(mode==='daily' && window.SprintData?.getGroupRivals){try{groupRivals=await window.SprintData.getGroupRivals()}catch(e){console.warn('Ljestvica grupe nije dostupna:',e)}}
+  configureRivals(groupRivals);
   if(mode==='daily'){Q=dailyQuestions();st.res=load()}
   else{const a=UNIQUE_ALL.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}const mixed=mixTopics(a);Q=qs?mixTopics(qs.slice()):mixed.slice(0,n);st.res=[]}
   $("mini").style.display="";document.querySelector(".meter").style.display="";
@@ -780,7 +790,7 @@ function startGame(mode,n,qs){
   st.res.length>=N?renderDone():renderAsk();
 }
 function showMenu(){
-  clearInterval(tmr);SG.tk++;skipped=false;const I=$('intro');I.classList.remove('open','starting','lit','fm');I.style.display='';
+  clearInterval(tmr);clearInterval(SG.clock);SG.tk++;skipped=false;const I=$('intro');I.classList.remove('open','starting','lit','fm');I.style.display='';
   $('acct').hidden=true;acctToMain();$('go').disabled=false;$('skip').hidden=true;$('cd').textContent='';goLabel();document.documentElement.style.overflow='hidden';
 }
 function acctToIntro(){$('intro').appendChild($('acct'));$('intro').classList.add('fa')}
@@ -838,9 +848,9 @@ const REC=[
 ['Najduži meč u povijesti Wimbledona trajao je 11 sati i 5 minuta','John Isner i Nicolas Mahut',['Roger Federer i Rafael Nadal','Novak Đoković i Andy Murray','Andy Roddick i Lleyton Hewitt']],
 ['Prvi čovjek koji je istrčao milju ispod četiri minute: 1954.','Roger Bannister',['Sebastian Coe','Steve Ovett','Hicham El Guerrouj']],
 ['Prva savršena olimpijska desetka u gimnastici: 1976.','Nadia Comăneci',['Olga Korbut','Simone Biles','Larisa Latinjina']]];
-const SG={q:[],i:0,res:[],busy:false,tk:0},SGX=84,SGK=13.5,shuf=a=>a.slice().sort(()=>Math.random()-.5),cm=v=>String(v).replace('.',',');
+const SG={q:[],i:0,res:[],busy:false,tk:0,seconds:30,clock:0},SGX=84,SGK=13.5,shuf=a=>a.slice().sort(()=>Math.random()-.5),cm=v=>String(v).replace('.',',');
 function startShot(){
-  MODE='shot';TON=false;clearInterval(tmr);RP=null;if(raf){cancelAnimationFrame(raf);raf=0}
+  MODE='shot';TON=false;clearInterval(tmr);clearInterval(SG.clock);RP=null;if(raf){cancelAnimationFrame(raf);raf=0}
   const seen=new Set(),pick=[];shuf(REC).forEach(r=>{if(pick.length<4&&!seen.has(r[1])){seen.add(r[1]);pick.push(r)}});
   SG.q=pick.map(r=>({t:r[0],a:r[1],o:shuf([r[1]].concat(r[2]))}));SG.i=0;SG.res=[];SG.total=0;SG.busy=false;SG.tk++;
   $('gtitle').textContent='Bacanje kugle';$('date').textContent='4 pitanja: svaki točan odgovor nosi 5 m';
@@ -850,10 +860,12 @@ function startShot(){
 }
 function shotPips(){document.querySelectorAll('.pip').forEach((p,i)=>{const r=SG.res[i];p.className='pip'+(r?(r.ok?' t100':' t0'):i===SG.res.length?' cur':'')})}
 function shotAsk(){
+  clearInterval(SG.clock);SG.seconds=30;
   const q=SG.q[SG.i];
-  $('card').innerHTML='<p class="mute">Pitanje '+(SG.i+1)+' od 4, daljina kugle: '+cm(SG.total)+' m</p><h2>Tko je postigao ovaj rekord?</h2><p class="rec">'+esc(q.t)+'</p>'+q.o.map((o,k)=>'<button class="btn opt" data-k="'+k+'">'+esc(o)+'</button>').join('');
+  $('card').innerHTML='<p class="mute">Pitanje '+(SG.i+1)+' od 4, daljina kugle: '+cm(SG.total)+' m</p><div class="tm" id="shot-timer"><div class="tb"><i id="shot-timebar"></i></div><b id="shot-clock">30 s</b></div><h2>Tko je postigao ovaj rekord?</h2><p class="rec">'+esc(q.t)+'</p>'+q.o.map((o,k)=>'<button class="btn opt" data-k="'+k+'">'+esc(o)+'</button>').join('');
   document.querySelectorAll('#card .opt').forEach(b=>{b.onclick=()=>shotPick(+b.dataset.k,b)});
   shotPips();shotScene(null,'Daljina: '+cm(SG.total)+' m');
+  SG.clock=setInterval(()=>{SG.seconds=Math.max(0,SG.seconds-1);const c=$('shot-clock'),bar=$('shot-timebar'),wrap=$('shot-timer');if(c)c.textContent=SG.seconds+' s';if(bar)bar.style.width=(SG.seconds/30*100)+'%';if(wrap)wrap.classList.toggle('low',SG.seconds<=10);if(SG.seconds===0)shotPick(-1,null,true)},1000);
 }
 /* scena: svijet je u metrima od kruga (SGX), a kamera (cam) prati kuglu */
 function shotScene(ball,msg,cam){
@@ -870,13 +882,13 @@ function shotScene(ball,msg,cam){
     const g=cx.createRadialGradient(bx-1.5,ball.y-1.5,1,bx,ball.y,6);g.addColorStop(0,'#e8ecf4');g.addColorStop(1,'#4a5164');cx.fillStyle=g;cx.beginPath();cx.arc(bx,ball.y,5.5,0,6.3);cx.fill()}
   if(msg){cx.font='bold 15px system-ui,sans-serif';const mw=cx.measureText(msg).width+24;cx.fillStyle='rgba(8,12,34,.65)';cx.fillRect(240-mw/2,8,mw,24);cx.fillStyle='#f5c84b';cx.fillText(msg,240,25)}
 }
-function shotPick(k,btn){
-  if(SG.busy)return;SG.busy=true;
-  const q=SG.q[SG.i],ok=q.o[k]===q.a,last=SG.i>=3;
-  if(ok)SG.total+=5;SG.res.push({ok,pick:q.o[k]});
+function shotPick(k,btn,timedOut=false){
+  if(SG.busy)return;SG.busy=true;clearInterval(SG.clock);
+  const q=SG.q[SG.i],ok=!timedOut&&q.o[k]===q.a,last=SG.i>=3;
+  if(ok)SG.total+=5;SG.res.push({ok,pick:timedOut?'Vrijeme je isteklo':q.o[k]});
   document.querySelectorAll('#card .opt').forEach(b=>{b.disabled=true;if(q.o[+b.dataset.k]===q.a)b.classList.add('good');else if(b===btn)b.classList.add('bad')});
   shotPips();shotScene(null,'Daljina: '+cm(SG.total)+' m');
-  $('card').insertAdjacentHTML('beforeend','<p class="info">'+(ok?'Točno! +5 m, ukupno '+cm(SG.total)+' m.':'Pogrešno. Točan odgovor: '+esc(q.a)+'.')+'</p><button class="btn" id="snext">'+(last?'Baci kuglu':'Sljedeće pitanje')+'</button>');
+  $('card').insertAdjacentHTML('beforeend','<p class="info">'+(timedOut?'Vrijeme je isteklo. Točan odgovor: '+esc(q.a)+'.':ok?'Točno! +5 m, ukupno '+cm(SG.total)+' m.':'Pogrešno. Točan odgovor: '+esc(q.a)+'.')+'</p><button class="btn" id="snext">'+(last?'Baci kuglu':'Sljedeće pitanje')+'</button>');
   $('snext').onclick=()=>{if(last)shotThrow();else{SG.busy=false;SG.i++;shotAsk()}};
 }
 /* cijelo bacanje na kraju igre: od izbačaja do ukupne daljine, kamera prati kuglu */
@@ -893,6 +905,7 @@ function shotThrow(){
   if(REDUCED)fin();else requestAnimationFrame(f);
 }
 function shotDone(){
+  clearInterval(SG.clock);
   const m=SG.total,ok=SG.res.filter(r=>r.ok).length;
   $('card').innerHTML='<p class="mute">Mini igra je završena</p><h2>'+(m?'Kugla je doletjela do '+cm(m)+' m':'Prekršaj: kugla nije doletjela daleko')+'</h2><p class="mute">'+ok+' od 4 točna odgovora, svaki nosi 5 m.</p><ol class="rev">'
    +SG.q.map((q,i)=>{const r=SG.res[i];return '<li><div class="rq">'+(i+1)+'. '+esc(q.t)+'</div><div>Tvoj odgovor: <b>'+esc(r.pick)+'</b> '+(r.ok?'(+5 m)':'(0 m), točno: '+esc(q.a))+'</div></li>'}).join('')
@@ -900,7 +913,6 @@ function shotDone(){
   $('sagain').onclick=startShot;$('smenu').onclick=showMenu;$('sreplay').onclick=shotThrow;
 }
 
-$('prac2').onclick=()=>{startGame('free',0,dailyQuestions());openGates()};
 $('shot').onclick=()=>{startShot();openGates()};
 $('free').onclick=()=>$('intro').classList.add('fm');
 $('fback').onclick=()=>$('intro').classList.remove('fm');
