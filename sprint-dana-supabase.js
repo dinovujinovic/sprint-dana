@@ -25,10 +25,11 @@
   function updateAccountButton(){
     const label=user?(profile?.nickname||'Postavi nadimak'):'Prijava';
     ['plabel','iplabel'].forEach(id=>{const el=$(id);if(el)el.textContent=label;});
+    if(user&&profile?.avatar_url){['pav','ipav'].forEach(id=>{const el=$(id);if(el)el.src=profile.avatar_url;});}
   }
   async function refreshProfile(){
     if(!user){profile=null;updateAccountButton();return;}
-    const {data,error}=await sb.from('profiles').select('user_id,nickname').eq('user_id',user.id).maybeSingle();
+    const {data,error}=await sb.from('profiles').select('user_id,nickname,avatar_url').eq('user_id',user.id).maybeSingle();
     if(error) throw error;
     profile=data;updateAccountButton();
   }
@@ -100,9 +101,30 @@
     const rows=(p.data||[]).map(x=>({name:x.nickname,meters:scores.get(x.user_id)??null})).sort((a,b)=>(b.meters??-1)-(a.meters??-1));
     target.innerHTML='<ol class="sd-list">'+rows.map((x,i)=>`<li><b>${i+1}.</b><span>${esc(x.name||'Igrač')}</span><b>${x.meters===null?'—':x.meters+' m'}</b></li>`).join('')+'</ol>';
   }
+  async function uploadAvatar(file){
+    if(!file||!file.type.startsWith('image/')){message('Odaberi slikovnu datoteku.');return;}
+    if(file.size>5*1024*1024){message('Slika mora biti manja od 5 MB.');return;}
+    try{
+      const img=new Image(),url=URL.createObjectURL(file);
+      await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url;});
+      const canvas=document.createElement('canvas');canvas.width=320;canvas.height=320;
+      const side=Math.min(img.width,img.height),ctx=canvas.getContext('2d');
+      ctx.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,320,320);
+      URL.revokeObjectURL(url);
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.82));
+      if(!blob)throw new Error('Slika se ne može obraditi.');
+      const path=`${user.id}/profile.jpg`;
+      const {error:uploadError}=await sb.storage.from('avatars').upload(path,blob,{contentType:'image/jpeg',upsert:true,cacheControl:'3600'});
+      if(uploadError)throw uploadError;
+      const {data}=sb.storage.from('avatars').getPublicUrl(path);
+      const {error:saveError}=await sb.from('profiles').upsert({user_id:user.id,nickname:profile?.nickname||null,avatar_url:data.publicUrl},{onConflict:'user_id'});
+      if(saveError)throw saveError;
+      await refreshProfile();await render();message('Slika profila je spremljena.');
+    }catch(e){message('Slika nije spremljena. Provjeri postoji li javni Storage bucket „avatars” i jesu li postavljena pravila pristupa. '+(e.message||''));}
+  }
   function profileView(){
-    $('sd-content').innerHTML=`<div class="sd-tabs"><button class="alt" id="sd-tab-g">Grupe</button><button id="sd-tab-p">Moj profil</button></div><p class="sd-muted">Prijavljen/a kao ${esc(user.email||'')}</p><label>Nadimak<input id="sd-nick" maxlength="20" value="${esc(profile?.nickname||'')}" placeholder="Tvoj nadimak"></label><button id="sd-save-nick">Spremi nadimak</button><p class="sd-muted">Dnevni rezultat sprema se automatski nakon završetka dnevne utrke.</p><button class="alt" id="sd-logout">Odjava</button>`;
-    $('sd-tab-g').onclick=()=>{activeTab='groups';render();};$('sd-tab-p').onclick=()=>{activeTab='profile';render();};$('sd-save-nick').onclick=saveNickname;$('sd-logout').onclick=logout;
+    $('sd-content').innerHTML=`<div class="sd-tabs"><button class="alt" id="sd-tab-g">Grupe</button><button id="sd-tab-p">Moj profil</button></div><p class="sd-muted">Prijavljen/a kao ${esc(user.email||'')}</p><div class="sd-card"><div style="display:flex;align-items:center;gap:12px"><img src="${esc(profile?.avatar_url||'')}" onerror="this.style.display='none'" alt="Slika profila" style="width:64px;height:64px;border-radius:50%;object-fit:cover;background:#e8edf5"><label style="flex:1">Slika profila<input id="sd-avatar" type="file" accept="image/*"></label></div><p class="sd-muted">JPG, PNG ili druga slika do 5 MB.</p></div><label>Nadimak<input id="sd-nick" maxlength="20" value="${esc(profile?.nickname||'')}" placeholder="Tvoj nadimak"></label><button id="sd-save-nick">Spremi nadimak</button><p class="sd-muted">Dnevni rezultat sprema se automatski nakon završetka dnevne utrke.</p><button class="alt" id="sd-logout">Odjava</button>`;
+    $('sd-tab-g').onclick=()=>{activeTab='groups';render();};$('sd-tab-p').onclick=()=>{activeTab='profile';render();};$('sd-save-nick').onclick=saveNickname;$('sd-avatar').onchange=e=>{if(e.target.files?.[0])uploadAvatar(e.target.files[0]);};$('sd-logout').onclick=logout;
   }
   async function render(){
     message('');
@@ -127,6 +149,7 @@
   }
   // Game bridge: returns only real members of the signed-in user's groups and their saved daily progress.
   window.SprintData = {
+    syncAccountUI:updateAccountButton,
     async getGroupRivals(){
       if(!user){const {data}=await sb.auth.getSession();user=data.session?.user||null;}
       if(!user)return [];
@@ -137,7 +160,7 @@
       if(membersError)throw membersError;
       const ids=[...new Set((members||[]).map(x=>x.user_id).filter(id=>id!==user.id))];if(!ids.length)return [];
       const [profiles,results]=await Promise.all([
-        sb.from('profiles').select('user_id,nickname').in('user_id',ids),
+        sb.from('profiles').select('user_id,nickname,avatar_url').in('user_id',ids),
         sb.from('daily_results').select('user_id,meters,answers').eq('game_date',dateKey()).in('user_id',ids)
       ]);
       if(profiles.error||results.error)throw (profiles.error||results.error);
