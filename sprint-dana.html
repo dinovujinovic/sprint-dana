@@ -193,6 +193,28 @@ i.sq{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:
 </main>
 
 <script>
+(async function(){
+  let SPORTS_DATABASE;
+  try {
+    const response = await fetch('./baza-sportskih-pitanja.json', { cache: 'no-store' });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    SPORTS_DATABASE = await response.json();
+    if (!SPORTS_DATABASE || !Array.isArray(SPORTS_DATABASE.questions) || !SPORTS_DATABASE.questions.length) {
+      throw new Error('JSON datoteka ne sadrži valjanu bazu pitanja.');
+    }
+  } catch (error) {
+    document.body.innerHTML = `
+      <main style="max-width:680px;margin:12vh auto;padding:28px;font:16px/1.6 system-ui;color:#eee;background:#171717;border-radius:16px">
+        <h1>Ne mogu učitati bazu pitanja</h1>
+        <p>Datoteka <b>baza-sportskih-pitanja.json</b> mora se nalaziti u istoj mapi kao i <b>sprint-dana.html</b>.</p>
+        <p>Ako HTML otvaraš izravno dvostrukim klikom, preglednik može blokirati učitavanje JSON-a. Pokreni lokalni server u toj mapi, primjerice naredbom:</p>
+        <pre style="white-space:pre-wrap;background:#090909;padding:12px;border-radius:8px">python -m http.server 8000</pre>
+        <p>Zatim otvori <b>http://localhost:8000/sprint-dana.html</b>.</p>
+        <p style="color:#aaa">Detalj pogreške: ${String(error.message || error)}</p>
+      </main>`;
+    return;
+  }
+
 /* ===== UREĐIVANJE PREDLOŠKA ===== */
 
 /* Granice bodovanja: odstupanje od točnog odgovora (udio) → metri. Sve iznad zadnje granice = 0 m. */
@@ -245,7 +267,7 @@ const SCHEDULE={
  /* '2026-12-25':[ {q:'…',a:0,unit:'…',info:'…'}, … ], */
 };
 
-/* Dodatna pitanja samo za slobodnu utrku. Dnevna utrka i dalje bira iz BANK pa su današnja pitanja nepromijenjena.
+/* Dodatna ručno zadana pitanja; proširena baza dostupna je dnevnoj i slobodnim utrkama.
    Oblik: [težina, pitanje, odgovor, jedinica, mjera odstupanja, objašnjenje]; jedinica 'Y:' označava godinu ('Y:pr. Kr.' godinu s oznakom). */
 const mk=([d,q,a,u,sc,i])=>{const y=typeof u==='string'&&u.startsWith('Y:');return{d,q,a,unit:y?u.slice(2):u,year:y?1:0,scale:sc||(y?40:undefined),info:i||''}};
 const LJ=[['St. Louisu',1904],['Stockholmu',1912],['Antwerpenu',1920],['Amsterdamu',1928],['Helsinkiju',1952],['Melbourneu',1956],['Rimu',1960],['Meksiku',1968],['Münchenu',1972],['Montréalu',1976],['Moskvi',1980],['Seulu',1988],['Barceloni',1992],['Atlanti',1996],['Sydneyju',2000],['Pekingu',2008],['Rio de Janeiru',2016]];
@@ -297,7 +319,26 @@ const EXTRA=[
  LJ.map(([l,y])=>mk([y>=1980?3:4,'Koje su godine održane Ljetne olimpijske igre u '+l+'?',y,'Y:'])),
  ZI.map(([l,y])=>mk([l==='Sarajevu'?2:4,'Koje su godine održane Zimske olimpijske igre u '+l+'?',y,'Y:'])),
  SP.map(([l,y])=>mk([3,'Koje je godine održano Svjetsko prvenstvo u nogometu u '+l+'?',y,'Y:'])));
-const ALL=BANK.concat(EXTRA);
+
+
+/* ===== VANJSKA BAZA PITANJA: učitava se iz JSON datoteke ===== */
+const QUESTION_DB=SPORTS_DATABASE.questions;
+const ALL=BANK.concat(EXTRA,QUESTION_DB);
+const UNIQUE_ALL=Array.from(new Map(ALL.map((q,i)=>[q.factId||('legacy:'+i),q])).values());
+// Miješanje po sportu i tipu pitanja: izbjegava uzastopna pitanja iz iste teme.
+function mixTopics(input,random=Math.random){
+  const left=input.slice(),out=[];let lastSport='',lastTopic='';
+  while(left.length){
+    let candidates=left.map((q,i)=>({q,i})).filter(x=>x.q.sport!==lastSport&&x.q.topic!==lastTopic);
+    if(!candidates.length)candidates=left.map((q,i)=>({q,i})).filter(x=>x.q.sport!==lastSport);
+    if(!candidates.length)candidates=left.map((q,i)=>({q,i}));
+    const pick=candidates[Math.floor(random()*candidates.length)],q=pick.q;
+    out.push(q);left.splice(pick.i,1);lastSport=q.sport||'';lastTopic=q.topic||'';
+  }
+  return out;
+}
+
+
 
 /* ===== LOGIKA IGRE ===== */
 const $=id=>document.getElementById(id);
@@ -311,11 +352,14 @@ function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t
 const SLOTS=[1,2,2,3,3,4,4,5];
 function dailyQuestions(){
   if(SCHEDULE[KEY])return SCHEDULE[KEY];
-  const r=rng(seedOf(KEY)),used=new Set();
+  const r=rng(seedOf(KEY)),used=new Set(),picked=[];let lastSport='',lastTopic='';
   return SLOTS.map(d=>{
-    let pool=BANK.filter((q,i)=>!used.has(i)&&q.d===d);
-    if(!pool.length)pool=BANK.filter((q,i)=>!used.has(i));
-    const q=pool[Math.floor(r()*pool.length)];used.add(BANK.indexOf(q));return q});
+    let pool=UNIQUE_ALL.filter((q,i)=>!used.has(i)&&q.d===d);
+    let varied=pool.filter(q=>q.sport!==lastSport&&q.topic!==lastTopic);
+    if(!varied.length)varied=pool.filter(q=>q.sport!==lastSport);
+    if(varied.length)pool=varied;
+    if(!pool.length)pool=UNIQUE_ALL.filter((q,i)=>!used.has(i));
+    const q=pool[Math.floor(r()*pool.length)];used.add(UNIQUE_ALL.indexOf(q));lastSport=q.sport||'';lastTopic=q.topic||'';return q});
 }
 let Q=dailyQuestions(),N=Q.length,TRACK=N*100;
 
@@ -725,7 +769,7 @@ function goLabel(){const n=load().length;$('go').textContent=n>=DN?'Pogledaj dan
 function startGame(mode,n,qs){
   MODE=mode;TON=true;clearInterval(tmr);
   if(mode==='daily'){Q=dailyQuestions();st.res=load()}
-  else{const a=ALL.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}Q=qs?qs.slice():a.slice(0,n);st.res=[]}
+  else{const a=UNIQUE_ALL.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}const mixed=mixTopics(a);Q=qs?mixTopics(qs.slice()):mixed.slice(0,n);st.res=[]}
   $("mini").style.display="";document.querySelector(".meter").style.display="";
   N=Q.length;TRACK=N*100;
   $('gtitle').textContent=mode==='daily'?'Sprint dana':'Slobodna utrka';
@@ -762,7 +806,37 @@ const REC=[
 ['Sedmeroboj: 7291 bod (1988.)','Jackie Joyner-Kersee',['Carolina Klüft','Nafissatou Thiam','Jessica Ennis-Hill']],
 ['Najviše poena u jednoj NBA utakmici: 100 (1962.)','Wilt Chamberlain',['Kobe Bryant','Michael Jordan','Bill Russell']],
 ['Najviše golova na jednom Svjetskom prvenstvu: 13 (1958.)','Just Fontaine',['Gerd Müller','Davor Šuker','Ronaldo']],
-['Najviše olimpijskih medalja ikad: 28','Michael Phelps',['Larisa Latinjina','Mark Spitz','Ian Thorpe']]];
+['Najviše olimpijskih medalja ikad: 28','Michael Phelps',['Larisa Latinjina','Mark Spitz','Ian Thorpe']],
+['Svjetski rekord na 400 m, muškarci: 43,03 s (2016.)','Wayde van Niekerk',['Michael Johnson','Jeremy Wariner','Kirani James']],
+['Svjetski rekord na 800 m, žene: 1:53,28 (1983.)','Jarmila Kratochvílová',['Caster Semenya','Maria Mutola','Pamela Jelimo']],
+['Svjetski rekord u skoku s motkom, muškarci: 6,26 m (2024.)','Armand Duplantis',['Sergej Bubka','Renaud Lavillenie','Sam Kendricks']],
+['Svjetski rekord u maratonu, muškarci: 2:00:35 (2023.)','Kelvin Kiptum',['Eliud Kipchoge','Kenenisa Bekele','Wilson Kipsang']],
+['Svjetski rekord u maratonu, žene: 2:11:53 (2023.)','Tigst Assefa',['Brigid Kosgei','Paula Radcliffe','Peres Jepchirchir']],
+['Najviše Grand Slam naslova u muškom singlu do 2024.: 24','Novak Đoković',['Rafael Nadal','Roger Federer','Pete Sampras']],
+['Najviše Grand Slam naslova u ženskom singlu u Open eri: 23','Serena Williams',['Steffi Graf','Martina Navratilova','Chris Evert']],
+['Najviše golova u povijesti Svjetskih prvenstava: 16','Miroslav Klose',['Ronaldo Nazário','Gerd Müller','Lionel Messi']],
+['Najviše golova u jednoj sezoni Premier lige (38 utakmica): 36','Erling Haaland',['Mohamed Salah','Harry Kane','Alan Shearer']],
+['Najviše golova u jednoj NBA utakmici: 100','Wilt Chamberlain',['Kobe Bryant','Michael Jordan','LeBron James']],
+['Najviše uzastopnih pobjeda u Formuli 1 u jednoj sezoni: 10','Max Verstappen',['Sebastian Vettel','Michael Schumacher','Lewis Hamilton']],
+['Najviše naslova svjetskog prvaka Formule 1: 7','Michael Schumacher',['Ayrton Senna','Alain Prost','Fernando Alonso']],
+['Najviše olimpijskih zlata u alpskom skijanju: 3','Janica Kostelić',['Mikaela Shiffrin','Anja Pärson','Lindsey Vonn']],
+['Najviše olimpijskih medalja u gimnastici: 18','Larisa Latinjina',['Simone Biles','Nadia Comăneci','Boris Šahlin']],
+['Najviše pobjeda na Tour de Franceu: 5','Eddy Merckx',['Bernard Hinault','Miguel Indurain','Chris Froome']],
+['Svjetski rekord u bacanju diska, muškarci: 74,35 m (1986.)','Jürgen Schult',['Virgilijus Alekna','Gerd Kanter','Daniel Ståhl']],
+['Svjetski rekord u bacanju koplja, žene: 72,28 m (2008.)','Barbora Špotáková',['Maria Abakumova','Christina Obergföll','Osleidys Menéndez']],
+['Svjetski rekord u bacanju kladiva, žene: 82,98 m (2016.)','Anita Włodarczyk',['Betty Heidler','Yipsi Moreno','Gulfiya Khanafeyeva']],
+['Svjetski rekord u bacanju kugle, muškarci: 23,56 m (2023.)','Ryan Crouser',['Randy Barnes','Joe Kovacs','Tomas Walsh']],
+['Najviše olimpijskih medalja u judu: 5 zlatnih medalja','Teddy Riner',['Tadahiro Nomura','Shohei Ono','David Douillet']],
+['Prvi hrvatski boksački olimpijski pobjednik: 1972.','Mate Parlov',['Željko Mavrović','Filip Hrgović','Stipe Drviš']],
+['Najviše pobjeda u profesionalnom boksu bez poraza (49-0):','Rocky Marciano',['Muhammad Ali','Joe Frazier','Mike Tyson']],
+['Najviše olimpijskih zlatnih medalja u plivanju: 23','Michael Phelps',['Mark Spitz','Caeleb Dressel','Ian Thorpe']],
+['Najviše NBA MVP nagrada u regularnoj sezoni: 6','Kareem Abdul-Jabbar',['Michael Jordan','LeBron James','Bill Russell']],
+['Najviše naslova NBA prvaka kao igrač: 11','Bill Russell',['Michael Jordan','Kareem Abdul-Jabbar','Kobe Bryant']],
+['Najviše naslova Wimbledona u muškom singlu: 8','Roger Federer',['Novak Đoković','Pete Sampras','Rafael Nadal']],
+['Najviše naslova Wimbledona u ženskom singlu: 9','Martina Navratilova',['Serena Williams','Steffi Graf','Billie Jean King']],
+['Najduži meč u povijesti Wimbledona trajao je 11 sati i 5 minuta','John Isner i Nicolas Mahut',['Roger Federer i Rafael Nadal','Novak Đoković i Andy Murray','Andy Roddick i Lleyton Hewitt']],
+['Prvi čovjek koji je istrčao milju ispod četiri minute: 1954.','Roger Bannister',['Sebastian Coe','Steve Ovett','Hicham El Guerrouj']],
+['Prva savršena olimpijska desetka u gimnastici: 1976.','Nadia Comăneci',['Olga Korbut','Simone Biles','Larisa Latinjina']]];
 const SG={q:[],i:0,res:[],busy:false,tk:0},SGX=84,SGK=13.5,shuf=a=>a.slice().sort(()=>Math.random()-.5),cm=v=>String(v).replace('.',',');
 function startShot(){
   MODE='shot';TON=false;clearInterval(tmr);RP=null;if(raf){cancelAnimationFrame(raf);raf=0}
@@ -836,6 +910,8 @@ $('idate').textContent=now.toLocaleDateString('hr-HR',{weekday:'long',day:'numer
 goLabel();
 document.documentElement.style.overflow='hidden';
 try{$('go').focus({preventScroll:true})}catch(e){}
+
+})();
 </script>
 </body>
 </html>
