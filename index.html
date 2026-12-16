@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0b1a4a">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Fredoka:wght@500;600;700&family=Luckiest+Guy&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#e6ecf2;--card:#fff;--ink:#0f1b33;--mute:#56637c;--line:#cfd8e3;--track:#3a56d4;--grass:#5aa65a;--btn:#0f1b33;--btnink:#fff;
 --t0:#8d96a8;--t10:#d9732b;--t30:#e0a526;--t50:#9cc43a;--t80:#4caf55;--t100:#1f9d4f;
@@ -141,6 +141,17 @@ i.sq{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:
 .opt{margin-top:8px;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line)}
 .opt.good{background:#1f9d4f;border-color:#1f9d4f;color:#fff}.opt.bad{background:#c0392b;border-color:#c0392b;color:#fff}
 .opt:disabled{opacity:1;cursor:default}
+/* crtani stil početne stranice */
+#intro{font-family:Fredoka,"Comic Sans MS",system-ui,sans-serif}
+#intro .ititle{font-family:"Luckiest Guy",Fredoka,"Comic Sans MS",cursive;font-weight:400;letter-spacing:.02em;line-height:1.05;background:none;color:#ffd23f;-webkit-text-fill-color:#ffd23f;-webkit-text-stroke:8px #14102e;paint-order:stroke fill;text-shadow:0 8px 0 #14102e;transform:rotate(-3deg);margin-bottom:18px}
+#intro .go,#intro .skip,#intro .ipb{font-family:Fredoka,"Comic Sans MS",system-ui,sans-serif;border:3px solid #14102e;box-shadow:0 5px 0 #14102e}
+#intro .go{background:#ffd23f;color:#14102e;border-radius:20px;transition:transform .1s,box-shadow .1s}
+#intro .go2{background:#4cc9f0}
+#intro #shot{background:#ff8a65}
+#intro .go:active{transform:translateY(4px);box-shadow:0 1px 0 #14102e}
+#intro .flame path,#intro .flame rect{stroke:#14102e;stroke-width:4;stroke-linejoin:round}
+#intro .meds{color:#fff;font-weight:600}
+#intro .md{border:2px solid #14102e;width:17px;height:17px}
 </style>
 </head>
 <body>
@@ -556,9 +567,11 @@ function setMeter(){
   document.querySelectorAll('.pip').forEach((p,i)=>{p.className='pip'+(i<st.res.length?' t'+st.res[i].m:'')+(i===st.res.length&&st.res.length<N?' cur':'')});
 }
 
+const UNITS={mm:'milimetrima',cm:'centimetrima',m:'metrima',km:'kilometrima',g:'gramima',kg:'kilogramima',s:'sekundama',min:'minutama',h:'satima','km/h':'kilometrima na sat','m/s':'metrima u sekundi'};
+const unitHint=q=>UNITS[q.unit]?' <span class="mute">(odgovor u '+UNITS[q.unit]+')</span>':'';
 function renderAsk(){
   const q=Q[st.res.length];
-  $('card').innerHTML='<div class="qh"><p class="mute">Pitanje '+(st.res.length+1)+' od '+N+'</p><span class="mute" role="img" aria-label="Težina '+(q.d||3)+' od 5">'+'●'.repeat(q.d||3)+'○'.repeat(5-(q.d||3))+'</span></div><div class="tm" id="tbox"><div class="tb"><i id="tbar"></i></div><b id="tsec">30</b></div><h2>'+q.q+'</h2>'
+  $('card').innerHTML='<div class="qh"><p class="mute">Pitanje '+(st.res.length+1)+' od '+N+'</p><span class="mute" role="img" aria-label="Težina '+(q.d||3)+' od 5">'+'●'.repeat(q.d||3)+'○'.repeat(5-(q.d||3))+'</span></div><div class="tm" id="tbox"><div class="tb"><i id="tbar"></i></div><b id="tsec">30</b></div><h2>'+q.q+unitHint(q)+'</h2>'
    +'<div class="row"><input id="g" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="'+(q.year?'Upiši godinu':'Tvoj odgovor')+'" aria-label="Tvoj odgovor">'+(q.unit?'<span class="unit">'+q.unit+'</span>':'')+'</div>'
    +'<button class="btn" id="ok">Potvrdi odgovor</button><p class="err" id="err" role="alert"></p>';
   $('ok').onclick=()=>submit();
@@ -616,10 +629,16 @@ function renderFeedback(q,g,m){
    +(q.info?'<p class="info">'+q.info+'</p>':'')+chart(q,g)+table(q,m)+'<button class="btn" id="next">'+(last?'Prikaži rezultat':'Sljedeće pitanje')+'</button>';
   $('next').onclick=()=>{if(Date.now()-fbAt<600)return;last?renderDone():renderAsk()};
 }
-/* Gaussova krivulja ukupnih rezultata koristi stvarne rezultate grupe; bez njih prikazuje osobnu povijest. */
-function totalChart(d){
-  const c=comparisonScores(),o=c.scores,n=o.length;
-  if(!n)return '<p class="mute">Još nema stvarnih grupnih ni prijašnjih osobnih rezultata za Gaussovu krivulju. Ona će se prikazati čim budu dostupni podaci.</p>';
+/* Gaussova krivulja: rezultati SVIH igrača koji su danas odigrali.
+   sprint-dana-supabase.js mora dati window.SprintData.getTodayScores(datum, mojRezultat):
+   sprema moj rezultat i vraća niz ukupnih metara svih igrača za taj dan (uključujući moj). */
+async function loadTodayChart(d){
+  const box=$('tchart');let o=null;
+  try{o=await window.SprintData?.getTodayScores?.(KEY,d)}catch(e){console.warn('Današnji rezultati nisu dostupni:',e)}
+  if(box.isConnected)box.innerHTML=Array.isArray(o)&&o.length?totalChart(d,o.map(Number).filter(Number.isFinite)):'<p class="mute">Rezultati današnjih igrača trenutno nisu dostupni.</p>';
+}
+function totalChart(d,o){
+  const n=o.length;
   const mu=o.reduce((s,v)=>s+v,0)/n,sd=Math.sqrt(o.reduce((s,v)=>s+(v-mu)**2,0)/n)||Math.max(1,TRACK*.025),X=v=>10+v/TRACK*280,cl=v=>Math.min(284,Math.max(14,X(v))),pts=[];
   for(let i=0;i<=80;i++){const x=TRACK*i/80;pts.push(X(x).toFixed(1)+','+(88-Math.exp(-((x-mu)**2)/(2*sd*sd))*64).toFixed(1))}
   const T='style="font:600 11px system-ui,sans-serif;fill:var(--ink)" text-anchor="middle"';
@@ -629,7 +648,7 @@ function totalChart(d){
    +'<line x1="'+cl(d)+'" x2="'+cl(d)+'" y1="20" y2="88" style="stroke:var(--ink);stroke-width:2;stroke-dasharray:3 3"/>'
    +'<text x="'+cl(d)+'" y="104" '+T+'>ti: '+d+' m</text>'
    +'<circle cx="'+cl(mu)+'" cy="'+(88-64)+'" r="3.5" style="fill:var(--track)"/></svg>'
-   +'<p class="mute">Prosjek '+(c.source==='grupi'?'članova grupe':'tvojih prijašnjih rezultata')+': <b>'+Math.round(mu)+' m</b>. Uspoređeno je '+n+' stvarnih rezultata. Bolji si od '+Math.round(o.filter(v=>v<d).length/n*100)+' % usporednih rezultata.</p>';
+   +'<p class="mute">Današnji prosjek: <b>'+Math.round(mu)+' m</b>. Broj igrača danas: '+n+'. Bolji si od '+Math.round(o.filter(v=>v<d).length/n*100)+' % igrača.</p>';
 }
 /* po jedan primjer odgovora za svaki razred metara (na strani na kojoj je igrač pogriješio); vraća samo razrede koji su za to pitanje mogući */
 function examples(q,g){
@@ -650,11 +669,12 @@ function renderDone(){
   for(let i=0;i<st.res.length;i+=10)rows.push(st.res.slice(i,i+10).map(r=>EMO[r.m]).join(''));
   const txt=(daily?'Sprint dana '+KEY:'Slobodna utrka '+TRACK+' m')+'\n🏃 '+d+' / '+TRACK+' m, '+rate(d)+'\n'+rows.join('\n');
   $('card').innerHTML='<p class="mute">Utrka je završena</p><h2>'+d+' od '+TRACK+' m: '+rate(d)+'</h2>'
-   +totalChart(d)+'<textarea id="share" rows="4" readonly aria-label="Rezultat za dijeljenje"></textarea>'
+   +(daily?'<div id="tchart"><p class="mute">Učitavanje današnjih rezultata…</p></div>':'')+'<textarea id="share" rows="4" readonly aria-label="Rezultat za dijeljenje"></textarea>'
    +'<button class="btn" id="copy">Kopiraj rezultat</button><h3 class="rh">Pregled pitanja</h3>'+review()
    +(daily?'<p class="mute" style="margin-top:14px">Dnevni izazov je završen. Nova utrka dostupna je sutra.</p>':'<button class="btn" id="again" style="margin-top:14px">Nova slobodna utrka</button>')
    +'<button class="ghost" id="menu2">Izbornik</button>';
   $('share').value=txt;
+  if(daily)loadTodayChart(d);
   $('copy').onclick=async()=>{const b=$('copy');try{await navigator.clipboard.writeText(txt);b.textContent='Kopirano'}catch(e){$('share').select();try{document.execCommand('copy');b.textContent='Kopirano'}catch(_){b.textContent='Označi tekst i kopiraj ga ručno'}}};
   if(!daily)$('again').onclick=()=>startGame('free',N);
   $('menu2').onclick=showMenu;
@@ -847,7 +867,7 @@ function startShot(){
   MODE='shot';TON=false;clearInterval(tmr);clearInterval(SG.clock);RP=null;if(raf){cancelAnimationFrame(raf);raf=0}
   const seen=new Set(),pick=[];shuf(REC).forEach(r=>{if(pick.length<4&&!seen.has(r[1])){seen.add(r[1]);pick.push(r)}});
   SG.q=pick.map(r=>({t:r[0],a:r[1],o:shuf([r[1]].concat(r[2]))}));SG.i=0;SG.res=[];SG.total=0;SG.busy=false;SG.tk++;
-  $('gtitle').textContent='Bacanje kugle';$('date').textContent='4 pitanja: bodovi ovise o vremenu odgovora; najviše 7 m, najmanje 4 m za točan odgovor';
+  $('gtitle').textContent='Bacanje kugle';$('date').textContent='4 pitanja: točan odgovor unutar 4 sekunde nosi 7 m, a nakon toga se postupno smanjuje';
   $('mini').style.display='none';document.querySelector('.meter').style.display='none';
   $('pips').innerHTML='<i class="pip"></i>'.repeat(4);$('pips').style.gap='';
   shotScene(null);shotAsk();
@@ -907,7 +927,7 @@ function shotThrow(){
 function shotDone(){
   clearInterval(SG.clock);
   const m=SG.total,ok=SG.res.filter(r=>r.ok).length;
-  $('card').innerHTML='<p class="mute">Mini igra je završena</p><h2>'+(m?'Kugla je doletjela do '+cm(m)+' m':'Prekršaj: kugla nije doletjela daleko')+'</h2><p class="mute">'+ok+' od 4 točna odgovora. Točan odgovor u prve 4 sekunde vrijedi 7 m; nakon toga rezultat se smanjuje za 0,2 m svakih 0,5 sekundi. Vrijeme za odgovor je 20 sekundi.</p><ol class="rev">'
+  $('card').innerHTML=(m>23.56?'<p class="rec" role="status">🏆 Oboren je svjetski rekord!</p>':'')+'<p class="mute">Mini igra je završena</p><h2>'+(m?'Kugla je doletjela do '+cm(m)+' m':'Prekršaj: kugla nije doletjela daleko')+'</h2><p class="mute">'+ok+' od 4 točna odgovora. Točan odgovor unutar 4 sekunde nosi 7 m, a nakon toga se postupno smanjuje. Vrijeme za odgovor je 20 sekundi.</p><ol class="rev">'
    +SG.q.map((q,i)=>{const r=SG.res[i];return '<li><div class="rq">'+(i+1)+'. '+esc(q.t)+'</div><div>Tvoj odgovor: <b>'+esc(r.pick)+'</b> '+(r.ok?'(+'+cm(r.meters)+' m; '+String(r.elapsed).replace('.',',')+' s)':'(0 m), točno: '+esc(q.a))+'</div></li>'}).join('')
    +'</ol><button class="btn" id="sagain" style="margin-top:14px">Igraj ponovno</button><button class="ghost" id="sreplay">Ponovi animaciju bacanja</button><button class="ghost" id="smenu">Izbornik</button>';
   $('sagain').onclick=startShot;$('smenu').onclick=showMenu;$('sreplay').onclick=shotThrow;
