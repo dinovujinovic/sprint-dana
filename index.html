@@ -432,17 +432,21 @@ function scene(cam,nm){
 let CARTOON_RUNNER=false;
 function poly(p,f,e=.22){
   cx.fillStyle=f;cx.beginPath();p.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));cx.closePath();cx.fill();
-  cx.strokeStyle=CARTOON_RUNNER?'#17142e':'rgba(0,0,0,'+e+')';
-  cx.lineWidth=CARTOON_RUNNER?1.45:.8;cx.lineJoin='round';cx.lineCap='round';cx.stroke()
+  if(!CARTOON_RUNNER){cx.strokeStyle='rgba(0,0,0,'+e+')';cx.lineWidth=.8;cx.lineJoin='round';cx.lineCap='round';cx.stroke()}
 }
-/* ud kao low-poly prizma: 4 odsječka po dužini i 3 trake po širini, svaka ravno obojena (svijetla, srednja, tamna) */
+/* Trkač: udovi su zaobljeni i jednobojni, bez kontura i low-poly ploha. */
 function limb(x1,y1,x2,y2,w1,w2,b,c){
+  if(CARTOON_RUNNER){
+    cx.strokeStyle=Array.isArray(c)?c[1]:c;cx.lineWidth=(w1+w2)/2+b*.35;cx.lineCap='round';cx.lineJoin='round';
+    cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke();return;
+  }
   const a=Math.atan2(y2-y1,x2-x1),nx=-Math.sin(a),ny=Math.cos(a),n=4,U=[1,.34,-.34,-1],R=[];
   for(let i=0;i<=n;i++){const t=i/n,w=(w1+(w2-w1)*t+b*Math.sin(Math.PI*Math.pow(t,.6)))/2,x=x1+(x2-x1)*t,y=y1+(y2-y1)*t;R.push(U.map(u=>[x+nx*w*u,y+ny*w*u]))}
   for(let i=0;i<n;i++)for(let j=0;j<3;j++)poly([R[i][j],R[i+1][j],R[i+1][j+1],R[i][j+1]],c[j]);
 }
 /* mnogokut od trokuta (zglobovi, glava, kosa); sjenčanje po smjeru plohe prema svjetlu gore lijevo */
 function gon(x,y,rx,ry,k,rot,c,a0=0,a1=6.2832){
+  if(CARTOON_RUNNER){cx.fillStyle=Array.isArray(c)?c[1]:c;cx.beginPath();cx.ellipse(x,y,rx,ry,rot,0,6.2832);cx.fill();return}
   const v=i=>{const t=a0+(a1-a0)*i/k+rot;return[x+Math.cos(t)*rx,y+Math.sin(t)*ry]};
   for(let i=0;i<k;i++){const m=a0+(a1-a0)*(i+.5)/k+rot,d=Math.cos(m+2.2);poly([[x,y],v(i),v(i+1)],c[d>.4?0:d>-.4?1:2],.18)}
 }
@@ -466,11 +470,11 @@ function runner(px,p,a,J,S,F){J=J||JE;S=S||SHN;F=F||SHF;
   poly([[hx+7,hy-1],[hx+10.5,hy+2],[hx+7,hy+3.5]],SKN[1],.25);
   gon(hx-2,hy+1.5,2.5,3,5,0,SKF);
   gon(hx,hy,8.8,10,6,0,HAIR,Math.PI*.8,Math.PI*1.85);
-  /* izraženiji crtani izraz lica i sportska traka */
+  /* jednostavan, razigran crtani izraz lica i sportska traka */
   cx.fillStyle='#fff';cx.beginPath();cx.ellipse(hx+4.4,hy-.1,2.5,2.8,-.2,0,6.283);cx.fill();
   cx.fillStyle='#17142e';cx.beginPath();cx.arc(hx+5,hy,1.25,0,6.283);cx.fill();
-  cx.strokeStyle='#17142e';cx.lineWidth=1.5;cx.beginPath();cx.arc(hx+5.5,hy+3.2,2.3,.15,1.9);cx.stroke();
-  cx.fillStyle='#e63946';cx.fillRect(hx-8,hy-3.5,16,2.5);cx.fillStyle='#222';cx.fillRect(hx+2.5,hy-3.2,4.5,1.1);
+  cx.fillStyle='#b96f52';cx.beginPath();cx.ellipse(hx+5.2,hy+3.3,1.7,.8,.2,0,6.283);cx.fill();
+  cx.fillStyle='#e63946';cx.fillRect(hx-8,hy-3.5,16,2.8);
   arm(P[0],SKN);
 }
 const ME={x:X0,tx:X0,ph:0,amp:0};
