@@ -476,99 +476,119 @@ function gon(x,y,rx,ry,k,rot,c,a0=0,a1=6.2832){
   for(let i=0;i<k;i++){const m=a0+(a1-a0)*(i+.5)/k+rot,d=Math.cos(m+2.2);poly([[x,y],v(i),v(i+1)],c[d>.4?0:d>-.4?1:2],.18)}
 }
 function runner(px,p,a,J,S,F){
+  /* Isti izvorni atletičar: zadržani su proporcije, poza, boje i animacijska putanja.
+     Crtanje je samo podignuto na višu razinu detalja i glatkije sjenčanje. */
   J=J||JE;S=S||SHN;F=F||SHF;
-  const phase=Number.isFinite(p)?p:0,amp=Math.max(0,Math.min(1,Number.isFinite(a)?a:0));
-  const swing=Math.sin(phase),lift=Math.cos(phase),armSwing=Math.sin(phase+Math.PI);
-  const outline='#20284a',skinHi='#f5c99f',skinMid='#d99566',skinShade='#a9613d';
-  const ink=(color,width)=>{cx.strokeStyle=color;cx.lineWidth=width;cx.lineCap='round';cx.lineJoin='round'};
-  const path=(draw,fill,stroke=outline,width=2.2)=>{cx.beginPath();draw();if(fill){cx.fillStyle=fill;cx.fill()}if(stroke){ink(stroke,width);cx.stroke()}};
-  const grad=(x1,y1,x2,y2,stops)=>{const g=cx.createLinearGradient(x1,y1,x2,y2);stops.forEach((v,i)=>g.addColorStop(i/(stops.length-1),v));return g};
-  const segment=(x1,y1,x2,y2,w,colors,highlight=true)=>{
-    cx.save();cx.lineCap='round';cx.lineJoin='round';
-    cx.strokeStyle=outline;cx.lineWidth=w+3.4;cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke();
-    cx.strokeStyle=grad(x1-w/2,y1,x2+w/2,y2,colors);cx.lineWidth=w;cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2,y2);cx.stroke();
-    if(highlight){cx.strokeStyle='rgba(255,244,218,.58)';cx.lineWidth=Math.max(1.3,w*.16);cx.beginPath();cx.moveTo(x1-w*.18,y1-w*.1);cx.lineTo(x2-w*.18,y2-w*.1);cx.stroke()}
+  const L=22,L2=21,T=29,A=13,lean=.1+.22*a,
+    sx=Math.sin(lean)*T,sy=-Math.cos(lean)*T,
+    HAIR=['#4a3222','#2b1b12','#17100b'],INK='#25213b';
+  const P=[0,1].map(i=>{
+    const f=p+i*Math.PI,
+      t1=a*.85*Math.sin(f)+(1-a)*(i?-.12:.12),
+      t2=t1-(a*(.4+.9*(.5+.5*Math.sin(f)))+(1-a)*.2),
+      kx=Math.sin(t1)*L,ky=Math.cos(t1)*L,
+      al=a*.9*Math.sin(f+Math.PI)+(1-a)*(i?.4:-.3),be=al+1.5,
+      ex=sx+Math.sin(al)*A,ey=sy+Math.cos(al)*A;
+    return{t2,kx,ky,fx:kx+Math.sin(t2)*L2,fy:ky+Math.cos(t2)*L2,ex,ey,hx:ex+Math.sin(be)*A,hy:ey+Math.cos(be)*A};
+  });
+  const oy=GY-5-Math.max(P[0].fy,P[1].fy),X=v=>px+v,Y=v=>oy+v;
+  const grad=(x1,y1,x2,y2,colors)=>{
+    const g=cx.createLinearGradient(x1,y1,x2,y2);
+    g.addColorStop(0,colors[0]);g.addColorStop(.52,colors[1]);g.addColorStop(1,colors[2]);return g;
+  };
+  const smoothLimb=(x1,y1,x2,y2,w1,w2,bulge,colors,detail=true)=>{
+    const dx=x2-x1,dy=y2-y1,len=Math.max(1,Math.hypot(dx,dy)),nx=-dy/len,ny=dx/len;
+    const point=(t,side)=>{
+      const swell=Math.sin(Math.PI*t)*bulge;
+      const w=(w1+(w2-w1)*t+swell)/2;
+      return[x1+dx*t+nx*w*side,y1+dy*t+ny*w*side];
+    };
+    cx.beginPath();
+    for(let i=0;i<=16;i++){const q=point(i/16,1);if(!i)cx.moveTo(q[0],q[1]);else cx.lineTo(q[0],q[1]);}
+    for(let i=16;i>=0;i--){const q=point(i/16,-1);cx.lineTo(q[0],q[1]);}
+    cx.closePath();
+    const a=point(0,1),b=point(0,-1);
+    cx.fillStyle=grad(a[0],a[1],b[0],b[1],colors);cx.fill();
+    cx.strokeStyle=INK;cx.lineWidth=1.05;cx.lineJoin='round';cx.stroke();
+    if(detail&&len>7){
+      cx.beginPath();
+      for(let i=2;i<=12;i++){const q=point(i/16,.42);if(i===2)cx.moveTo(q[0],q[1]);else cx.lineTo(q[0],q[1]);}
+      cx.strokeStyle='rgba(255,244,218,.35)';cx.lineWidth=Math.max(.65,Math.min(1.35,(w1+w2)/28));cx.lineCap='round';cx.stroke();
+    }
+  };
+  const joint=(x,y,r,colors)=>{
+    const g=cx.createRadialGradient(x-r*.35,y-r*.45,1,x,y,r*1.25);
+    g.addColorStop(0,colors[0]);g.addColorStop(.58,colors[1]);g.addColorStop(1,colors[2]);
+    cx.beginPath();cx.arc(x,y,r+1,0,6.2832);cx.fillStyle=INK;cx.fill();
+    cx.beginPath();cx.arc(x,y,r,0,6.2832);cx.fillStyle=g;cx.fill();
+    cx.strokeStyle='rgba(37,33,59,.55)';cx.lineWidth=.8;cx.stroke();
+  };
+  const shoe=(x,y,angle)=>{
+    cx.save();cx.translate(X(x),Y(y));cx.rotate(angle);
+    cx.beginPath();cx.moveTo(-6,-2);cx.quadraticCurveTo(-5,-5,0,-4.5);cx.lineTo(5,-3.1);
+    cx.quadraticCurveTo(9,-2.5,12,1);cx.quadraticCurveTo(13,3,11.5,4.2);
+    cx.lineTo(-5,4.2);cx.quadraticCurveTo(-8,2,-6,-2);cx.closePath();
+    cx.fillStyle=grad(-4,-4,4,4,['#ffffff','#eef1f7','#c4cbd9']);cx.fill();
+    cx.strokeStyle=INK;cx.lineWidth=1.05;cx.stroke();
+    cx.beginPath();cx.moveTo(-7,2.1);cx.quadraticCurveTo(1,4,12,2.1);cx.lineTo(12,4.6);cx.quadraticCurveTo(1,7,-6,5);cx.closePath();
+    cx.fillStyle='#e63946';cx.fill();cx.strokeStyle=INK;cx.lineWidth=.7;cx.stroke();
+    cx.strokeStyle='#b8c2d5';cx.lineWidth=.85;cx.beginPath();cx.moveTo(-1,-1.6);cx.lineTo(4,.3);cx.moveTo(-2,.2);cx.lineTo(3,1.8);cx.stroke();
     cx.restore();
   };
-  const joint=(x,y,r,colors)=>{cx.beginPath();cx.fillStyle=outline;cx.arc(x,y,r+1.5,0,6.283);cx.fill();cx.beginPath();cx.fillStyle=grad(x-r,y-r,x+r,y+r,colors);cx.arc(x,y,r,0,6.283);cx.fill()};
-  const shoe=(x,y,dir=1)=>{
-    cx.save();cx.translate(x,y);cx.scale(dir,1);
-    path(()=>{cx.moveTo(-7,-3);cx.quadraticCurveTo(-3,-7,1,-5);cx.lineTo(7,-3);cx.quadraticCurveTo(13,-2,14,2);cx.lineTo(13,5);cx.lineTo(-7,5);cx.quadraticCurveTo(-10,1,-7,-3)},'#f7f8ff',outline,2);
-    path(()=>{cx.moveTo(-8,3);cx.quadraticCurveTo(1,5,14,2);cx.lineTo(14,5);cx.quadraticCurveTo(4,8,-7,6);cx.closePath()},'#24304e',outline,1.3);
-    path(()=>{cx.moveTo(2,-4);cx.lineTo(8,-2);cx.lineTo(5,1);cx.closePath()},'#e84c55',null,0);
-    cx.strokeStyle='#c8d3e8';cx.lineWidth=1.1;cx.beginPath();cx.moveTo(-1,-1);cx.lineTo(5,0);cx.moveTo(-2,1);cx.lineTo(4,2);cx.stroke();
-    cx.restore();
+  const arm=(o,skin)=>{
+    smoothLimb(X(sx),Y(sy),X(o.ex),Y(o.ey),9.5,6.5,2.5,skin);
+    smoothLimb(X(o.ex),Y(o.ey),X(o.hx),Y(o.hy),7,4.5,1.8,skin);
+    joint(X(sx),Y(sy),5.4,skin);joint(X(o.ex),Y(o.ey),3.2,skin);joint(X(o.hx),Y(o.hy),3.1,skin);
+    /* diskretna definicija bicepsa */
+    cx.beginPath();cx.moveTo(X(sx+1),Y(sy+4));cx.quadraticCurveTo(X((sx+o.ex)/2+1.5),Y((sy+o.ey)/2-1),X(o.ex-1),Y(o.ey-1));
+    cx.strokeStyle='rgba(255,230,200,.55)';cx.lineWidth=1.15;cx.stroke();
   };
-  const ground=GY;
-  /* mekana sjena daje liku osjećaj da je na podlozi */
-  cx.save();cx.fillStyle='rgba(20,30,55,.24)';cx.beginPath();cx.ellipse(px,ground+2,23,4.2,0,0,6.283);cx.fill();cx.restore();
-  cx.save();cx.translate(px,ground);cx.rotate(-.055);
-  /* noge: isti anatomski model u utrci, bacanju kugle i na postolju */
-  const kNear={x:7+swing*13*amp,y:-17-Math.max(0,lift)*5*amp};
-  const fNear={x:5+Math.sin(phase+1.35)*17*amp,y:-3-Math.max(0,Math.sin(phase+1.35))*9*amp};
-  const kFar={x:-8-swing*12*amp,y:-17-Math.max(0,-lift)*5*amp};
-  const fFar={x:-12+Math.sin(phase+Math.PI+1.35)*17*amp,y:-3-Math.max(0,Math.sin(phase+Math.PI+1.35))*9*amp};
-  const leg=(k,f,near)=>{
-    const palette=near?[skinHi,skinMid,skinShade]:['#e9b68f','#c98259','#965437'];
-    segment(-1,-30,k.x,k.y,near?10.5:9.5,palette);
-    joint(k.x,k.y,4.7,palette);
-    segment(k.x,k.y,f.x,f.y,near?7.2:6.7,palette);
-    /* kratke bijele sportske čarape */
-    segment(f.x+(k.x-f.x)*.18,f.y+(k.y-f.y)*.18,f.x,f.y,6.2,['#ffffff','#e4e9f4','#aebbd2'],false);
-    shoe(f.x+2,f.y+1,near?1:-1);
+  const leg=(o,skin,shorts)=>{
+    smoothLimb(X(0),Y(0),X(o.kx),Y(o.ky),14,8.5,3.2,skin);
+    smoothLimb(X(o.kx),Y(o.ky),X(o.fx),Y(o.fy),9,4.5,3.5,skin);
+    joint(X(o.kx),Y(o.ky),4.3,skin);
+    /* izvorne plave kratke hlače, s glađim rubovima i šavom */
+    smoothLimb(X(0),Y(0),X(o.kx*.6),Y(o.ky*.6),17,15,1.5,shorts,false);
+    cx.beginPath();cx.moveTo(X(-4),Y(-2));cx.quadraticCurveTo(X(-1),Y(4),X(1),Y(9));
+    cx.strokeStyle='rgba(255,255,255,.36)';cx.lineWidth=1;cx.stroke();
+    shoe(o.fx+1,o.fy+1,-o.t2*.5);
   };
-  leg(kFar,fFar,false);
-  /* stražnja ruka */
-  const shoulder={x:3,y:-48},elFar={x:-9-armSwing*10*amp,y:-39-Math.max(0,-armSwing)*3*amp},handFar={x:-3-armSwing*18*amp,y:-30};
-  segment(shoulder.x,shoulder.y,elFar.x,elFar.y,8.2,['#e7b28b','#c98259','#965437']);
-  joint(elFar.x,elFar.y,3.8,['#edbd98','#c98259','#965437']);
-  segment(elFar.x,elFar.y,handFar.x,handFar.y,6.2,['#f5c99f','#d99566','#a9613d']);
-  joint(handFar.x,handFar.y,3.6,['#f5c99f','#d99566','#a9613d']);
-  /* dres: naglašena ramena, struk i nekoliko čistih sjenčanih ploha */
-  path(()=>{
-    cx.moveTo(-7,-52);cx.quadraticCurveTo(-13,-53,-14,-47);cx.lineTo(-11,-39);
-    cx.quadraticCurveTo(-10,-36,-6,-37);cx.lineTo(-5,-28);
-    cx.quadraticCurveTo(1,-25,8,-28);cx.lineTo(10,-39);
-    cx.quadraticCurveTo(14,-40,15,-46);cx.lineTo(11,-52);
-    cx.quadraticCurveTo(8,-55,4,-52);cx.quadraticCurveTo(-1,-49,-7,-52);cx.closePath();
-  },grad(-10,-53,12,-27,[J[0],J[1],J[2]]),outline,2.4);
-  /* ovratnik i bočni paneli dresa */
-  path(()=>{cx.moveTo(-3,-52);cx.quadraticCurveTo(1,-47,5,-52);cx.lineTo(3,-55);cx.lineTo(-1,-55);cx.closePath()},'#fff0ba',outline,1.1);
-  path(()=>{cx.moveTo(-10,-47);cx.quadraticCurveTo(-7,-43,-8,-38);cx.lineTo(-5,-37);cx.lineTo(-5,-48);cx.closePath()},'rgba(255,255,255,.42)',null,0);
-  path(()=>{cx.moveTo(9,-48);cx.lineTo(12,-44);cx.lineTo(10,-38);cx.lineTo(7,-39);cx.closePath()},'rgba(25,35,75,.22)',null,0);
-  /* diskretna oznaka kluba na prsima */
-  cx.fillStyle='#fff5cf';cx.beginPath();cx.arc(5,-44,2.2,0,6.283);cx.fill();
-  cx.fillStyle='#e84c55';cx.fillRect(4.4,-45,1.2,2.3);
-  /* sportske kratke hlače */
-  path(()=>{cx.moveTo(-7,-31);cx.quadraticCurveTo(-1,-34,8,-31);cx.lineTo(10,-20);cx.lineTo(4,-18);cx.lineTo(1,-25);cx.lineTo(-3,-18);cx.lineTo(-10,-20);cx.closePath()},grad(-8,-33,10,-18,[S[0],S[1],S[2]]),outline,2.2);
-  cx.strokeStyle='rgba(255,255,255,.55)';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(1,-29);cx.lineTo(1,-22);cx.stroke();
-  leg(kNear,fNear,true);
-  /* prednja ruka, blago naglašeni biceps i podlaktica */
-  const elNear={x:13+armSwing*10*amp,y:-39-Math.max(0,armSwing)*3*amp},handNear={x:7+armSwing*18*amp,y:-30};
-  segment(shoulder.x+2,shoulder.y,elNear.x,elNear.y,9.2,[skinHi,skinMid,skinShade]);
-  joint(elNear.x,elNear.y,4.1,[skinHi,skinMid,skinShade]);
-  segment(elNear.x,elNear.y,handNear.x,handNear.y,6.7,[skinHi,skinMid,skinShade]);
-  joint(handNear.x,handNear.y,3.8,[skinHi,skinMid,skinShade]);
-  /* mali svijetli potez na bicepsu – definicija mišića, bez pretjerivanja */
-  cx.strokeStyle='rgba(255,231,204,.75)';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(7,-44);cx.quadraticCurveTo(11,-43,12,-40);cx.stroke();
-  /* vrat i glava */
-  path(()=>{cx.moveTo(2,-55);cx.lineTo(10,-55);cx.lineTo(10,-48);cx.lineTo(4,-47);cx.closePath()},grad(3,-55,10,-47,['#f3c39b','#c98259']),outline,1.4);
-  cx.beginPath();cx.fillStyle=outline;cx.ellipse(10,-66,9.5,11.2,0.12,0,6.283);cx.fill();
-  cx.beginPath();cx.fillStyle=grad(2,-77,17,-55,[skinHi,skinMid,skinShade]);cx.ellipse(10,-66,8.5,10.2,0.12,0,6.283);cx.fill();
-  /* uho, lice okrenuto u smjeru kretanja */
-  cx.beginPath();cx.fillStyle='#bd7954';cx.ellipse(17,-64,2.5,3.3,0,0,6.283);cx.fill();
-  cx.beginPath();cx.fillStyle='#f0bd95';cx.ellipse(17,-64,1.2,1.8,0,0,6.283);cx.fill();
-  /* kosa – uredna sportska frizura, bez brade */
-  path(()=>{cx.moveTo(1,-68);cx.quadraticCurveTo(-1,-78,8,-79);cx.quadraticCurveTo(17,-82,20,-73);cx.quadraticCurveTo(18,-70,13,-70);cx.quadraticCurveTo(8,-72,5,-68);cx.quadraticCurveTo(3,-66,1,-68);cx.closePath()},grad(2,-80,18,-68,['#62422e','#382518','#20160f']),outline,1.4);
-  path(()=>{cx.moveTo(3,-73);cx.quadraticCurveTo(8,-77,14,-75)},null,'rgba(255,220,172,.48)',1.1);
-  /* crvena traka za kosu */
-  path(()=>{cx.moveTo(2,-70);cx.quadraticCurveTo(8,-73,17,-70);cx.lineTo(17,-67.5);cx.quadraticCurveTo(9,-70,3,-67.5);cx.closePath()},'#e84c55',outline,1);
-  /* oko, obrva i mali osmijeh */
-  cx.fillStyle='#fff';cx.beginPath();cx.ellipse(13.5,-66.5,2.1,2.5,-.1,0,6.283);cx.fill();
-  cx.fillStyle='#20284a';cx.beginPath();cx.arc(14.1,-66.2,1.1,0,6.283);cx.fill();
-  cx.strokeStyle='#4b2d20';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(12,-70);cx.quadraticCurveTo(14,-71,15.5,-70);cx.stroke();
-  cx.strokeStyle='#874d38';cx.lineWidth=1.05;cx.beginPath();cx.moveTo(14,-61.5);cx.quadraticCurveTo(16,-60,17.4,-61.5);cx.stroke();
-  cx.restore();
+
+  /* tanka sjena i isti položaj tijela kao u staroj verziji */
+  cx.fillStyle='rgba(0,0,0,.24)';cx.beginPath();cx.ellipse(px,GY+3,29,4.6,0,0,6.2832);cx.fill();
+  arm(P[1],SKF);leg(P[1],SKF,F);
+  /* žuti dres i trup – zadržana stara silueta */
+  smoothLimb(X(0),Y(0),X(sx),Y(sy),13,23,-1.5,J,false);
+  /* blagi ovratnik i bočni paneli */
+  cx.beginPath();cx.moveTo(X(-4),Y(-4));cx.quadraticCurveTo(X(0),Y(-1),X(4),Y(-4));
+  cx.strokeStyle='rgba(255,255,255,.8)';cx.lineWidth=1.25;cx.stroke();
+  cx.beginPath();cx.moveTo(X(-7),Y(-12));cx.quadraticCurveTo(X(-5),Y(-7),X(-4),Y(-2));
+  cx.strokeStyle='rgba(255,255,255,.4)';cx.lineWidth=1.05;cx.stroke();
+  leg(P[0],SKN,S);
+  /* vrat i glava, iste proporcije i smeđa kosa kao u starom dizajnu */
+  const hx=X(sx+7),hy=Y(sy-13);
+  smoothLimb(X(sx),Y(sy),hx-2,hy+4,10,8,0,SKN,false);
+  const face=cx.createRadialGradient(hx-3,hy-4,1,hx,hy,12);
+  face.addColorStop(0,'#ffe0bd');face.addColorStop(.62,'#e6ad7d');face.addColorStop(1,'#b97850');
+  cx.beginPath();cx.ellipse(hx,hy,8,9.5,.08,0,6.2832);cx.fillStyle=INK;cx.fill();
+  cx.beginPath();cx.ellipse(hx,hy,7.3,8.7,.08,0,6.2832);cx.fillStyle=face;cx.fill();
+  cx.beginPath();cx.ellipse(hx+6.1,hy+1,2.1,2.7,.1,0,6.2832);cx.fillStyle='#c9855d';cx.fill();
+  /* kosa – prepoznatljiv oblik starog lika, uz nekoliko pramenova */
+  cx.beginPath();cx.moveTo(hx-7.5,hy-1);cx.quadraticCurveTo(hx-10,hy-11,hx-1,hy-12);
+  cx.quadraticCurveTo(hx+8,hy-14,hx+9,hy-5);cx.quadraticCurveTo(hx+5,hy-8,hx+1,hy-7);
+  cx.quadraticCurveTo(hx-3,hy-4,hx-7.5,hy-1);cx.closePath();
+  cx.fillStyle=grad(hx-5,hy-13,hx+7,hy-4,HAIR);cx.fill();cx.strokeStyle=INK;cx.lineWidth=1;cx.stroke();
+  cx.beginPath();cx.moveTo(hx-4,hy-9);cx.quadraticCurveTo(hx,hy-12,hx+4,hy-10);
+  cx.strokeStyle='rgba(255,220,172,.6)';cx.lineWidth=1;cx.stroke();
+  /* crvena sportska traka i jednostavno lice kao na izvornom liku */
+  cx.beginPath();cx.moveTo(hx-8,hy-4);cx.quadraticCurveTo(hx,hy-7,hx+8,hy-4);cx.lineTo(hx+8,hy-1.6);
+  cx.quadraticCurveTo(hx,hy-4.3,hx-8,hy-1.6);cx.closePath();cx.fillStyle='#e63946';cx.fill();
+  cx.strokeStyle='rgba(37,33,59,.65)';cx.lineWidth=.75;cx.stroke();
+  cx.fillStyle='#fff';cx.beginPath();cx.ellipse(hx+3.8,hy-.1,2,2.35,-.15,0,6.2832);cx.fill();
+  cx.fillStyle='#17142e';cx.beginPath();cx.arc(hx+4.4,hy,1.05,0,6.2832);cx.fill();
+  cx.beginPath();cx.moveTo(hx+4,hy+3.2);cx.quadraticCurveTo(hx+5.6,hy+4.4,hx+7.1,hy+3.1);
+  cx.strokeStyle='#8c4c39';cx.lineWidth=.9;cx.stroke();
+  arm(P[0],SKN);
 }
 const ME={x:X0,tx:X0,ph:0,amp:0};
 /* Suparnici su stvarni članovi korisnikove grupe. Bez grupe ili drugih članova igrač trči sam. */
