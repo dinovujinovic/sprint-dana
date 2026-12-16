@@ -456,13 +456,16 @@ function runner(px,p,a,J,S,F){J=J||JE;S=S||SHN;F=F||SHF;
     kx=Math.sin(t1)*L,ky=Math.cos(t1)*L,al=a*.9*Math.sin(f+Math.PI)+(1-a)*(i?.4:-.3),be=al+1.5,ex=sx+Math.sin(al)*A,ey=sy+Math.cos(al)*A;
     return{t2,kx,ky,fx:kx+Math.sin(t2)*L2,fy:ky+Math.cos(t2)*L2,ex,ey,hx:ex+Math.sin(be)*A,hy:ey+Math.cos(be)*A}});
   const oy=GY-5-Math.max(P[0].fy,P[1].fy),X=v=>px+v,Y=v=>oy+v;
-  const arm=(o,c)=>{limb(X(sx),Y(sy),X(o.ex),Y(o.ey),9.5,6.5,2.5,c);limb(X(o.ex),Y(o.ey),X(o.hx),Y(o.hy),7,4.5,1.8,c);gon(X(sx),Y(sy),6.5,6.5,6,.3,c);gon(X(o.ex),Y(o.ey),3.8,3.8,6,.3,c);gon(X(o.hx),Y(o.hy),3.8,3.8,5,.2,c)};
-  const leg=(o,c,s)=>{limb(X(0),Y(0),X(o.kx),Y(o.ky),14,8.5,3,c);limb(X(o.kx),Y(o.ky),X(o.fx),Y(o.fy),9,4.5,3.5,c);gon(X(o.kx),Y(o.ky),5,5,6,.3,c);
+  const arm=(o,c)=>{limb(X(sx),Y(sy),X(o.ex),Y(o.ey),11.5,7.5,3,c);limb(X(o.ex),Y(o.ey),X(o.hx),Y(o.hy),8.5,5.2,2,c);gon(X(sx),Y(sy),7.2,7,6,.3,c);gon(X(o.ex),Y(o.ey),3.8,3.8,6,.3,c);gon(X(o.hx),Y(o.hy),3.8,3.8,5,.2,c)};
+  const leg=(o,c,s)=>{limb(X(0),Y(0),X(o.kx),Y(o.ky),16,9.5,3.5,c);limb(X(o.kx),Y(o.ky),X(o.fx),Y(o.fy),10,5.2,3.5,c);gon(X(o.kx),Y(o.ky),5,5,6,.3,c);
     limb(X(0),Y(0),X(o.kx*.6),Y(o.ky*.6),17,15,1.5,s);
     cx.save();cx.translate(X(o.fx),Y(o.fy));cx.rotate(-o.t2*.5);poly([[-6,-1],[-5,3.5],[12,4],[13,1],[4,-2.5]],'#f2f2f2');poly([[-5,3.5],[12,4],[12,2.2],[-5,1.8]],'#e63946');cx.restore()};
   cx.fillStyle='rgba(0,0,0,.3)';cx.beginPath();cx.ellipse(px,GY+3,30,5,0,0,6.3);cx.fill();
   arm(P[1],SKF);leg(P[1],SKF,F);
-  limb(X(0),Y(0),X(sx),Y(sy),13,23,-1.5,J);
+  limb(X(0),Y(0),X(sx),Y(sy),16,29,-1.5,J);
+  /* sportski dres s naglašenim ramenima i jednostavnom svijetlom oznakom */
+  gon(X(sx*.48),Y(sy*.48),8.8,11,8,.25,J);
+  cx.strokeStyle='rgba(255,255,255,.72)';cx.lineWidth=2.2;cx.lineCap='round';cx.beginPath();cx.moveTo(X(sx*.25-2),Y(sy*.25));cx.lineTo(X(sx*.68-2),Y(sy*.68));cx.stroke();
   leg(P[0],SKN,S);
   const hx=X(sx+7),hy=Y(sy-13);
   limb(X(sx),Y(sy),hx-2,hy+4,10,8,0,SKN);
@@ -474,7 +477,9 @@ function runner(px,p,a,J,S,F){J=J||JE;S=S||SHN;F=F||SHF;
   cx.fillStyle='#fff';cx.beginPath();cx.ellipse(hx+4.4,hy-.1,2.5,2.8,-.2,0,6.283);cx.fill();
   cx.fillStyle='#17142e';cx.beginPath();cx.arc(hx+5,hy,1.25,0,6.283);cx.fill();
   cx.fillStyle='#b96f52';cx.beginPath();cx.ellipse(hx+5.2,hy+3.3,1.7,.8,.2,0,6.283);cx.fill();
-  cx.fillStyle='#e63946';cx.fillRect(hx-8,hy-3.5,16,2.8);
+  cx.fillStyle='#e63946';cx.fillRect(hx-8,hy-3.5,16,3.4);
+  /* uredna sportska frizura */
+  gon(hx-2.5,hy-7.5,6.5,3.2,7,-.15,HAIR);
   arm(P[0],SKN);
 }
 const ME={x:X0,tx:X0,ph:0,amp:0};
@@ -508,7 +513,7 @@ function drawAt(px,p,a,gy,sc,J,S,F){
 function draw(){
   const cam=Math.max(0,ME.x-170);scene(cam);
   RIV.forEach((r,i)=>drawAt(RV[i].x-cam,RV[i].ph,RV[i].amp,r.gy,r.sc,r.J,r.S,r.F));
-  drawAt(ME.x-cam,ME.ph,ME.amp,GY,1);
+  drawAt(ME.x-cam,ME.ph,ME.amp,GY,.86);
   miniUpdate();
 }
 function stepRun(o,dt){const dx=o.tx-o.x,sp=Math.min(Math.abs(dx),210*dt)*Math.sign(dx);o.x+=sp;o.ph+=Math.abs(sp)*.068;o.amp+=((Math.abs(o.tx-o.x)>.5?1:0)-o.amp)*Math.min(1,dt*9);return Math.abs(o.tx-o.x)>.5||o.amp>.03}
