@@ -414,20 +414,48 @@ const hs=n=>{n=Math.imul(n^n>>>15,0x2c1b3c6d);n=Math.imul(n^n>>>12,0x297a2d39);r
 const lg=(x0,y0,x1,y1,cs)=>{const g=cx.createLinearGradient(x0,y0,x1,y1);cs.forEach((c,i)=>g.addColorStop(i/(cs.length-1),c));return g};
 const SKN=['#f4c29b','#d89560','#a05f35'],SKF=['#c98d63','#a96f46','#7a4527'],JE=['#fff2a8','#ffd23f','#d9a400'],SHN=['#5a78e8','#27408f','#142358'],SHF=['#3a54b8','#1d3070','#0e1a45'];
 function scene(cam,nm){
-  cx.fillStyle=lg(0,0,0,128,['#0b1540','#2a4aa8','#4a72d0']);cx.fillRect(0,0,W,128);
-  for(const f of [90,350]){const x=((f-cam*.2)%520+520)%520-20,g=cx.createRadialGradient(x,26,2,x,26,70);g.addColorStop(0,'rgba(255,255,225,.95)');g.addColorStop(1,'rgba(255,255,225,0)');cx.fillStyle=g;cx.fillRect(x-70,0,140,100)}
-  cx.fillStyle='#121b40';cx.fillRect(0,60,W,54);
-  const sx=Math.floor(cam*.5),C=['#e8c8a0','#f2f2f2','#ff7a59','#ffd23f','#6fd3ff','#9b5de5'];
-  for(let c=Math.floor(sx/6);c<=Math.floor((sx+W)/6);c++)for(let k=0;k<8;k++){const r=hs(c*31+k*7);if(r>.28){cx.fillStyle=C[Math.floor(r*6)%6];cx.fillRect(c*6-sx+1+(k&1)*3,66+k*6,4,4)}}
-  cx.fillStyle='rgba(8,12,34,.4)';cx.fillRect(0,60,W,8);
-  for(let i=Math.floor(cam/90);i<=Math.floor((cam+W)/90);i++){cx.fillStyle=['#ffd23f','#ff5a5f','#4cc9f0'][i%3];cx.fillRect(i*90-cam+2,114,86,12);cx.fillStyle='rgba(255,255,255,.7)';cx.fillRect(i*90-cam+2,114,86,2)}
-  cx.fillStyle=lg(0,128,0,H,['#6a84f0','#3a56d4','#2438a0']);cx.fillRect(0,128,W,H-128);
-  [[142,1],[158,2],[176,2],[196,3]].forEach(([y,h])=>{cx.fillStyle='rgba(255,255,255,.6)';cx.fillRect(0,y,W,h)});
+  /* Šarena, zaobljena stadionska scena u stilu crtića */
+  const sky=lg(0,0,0,132,['#77d7ff','#b8efff','#f4fbff']);
+  cx.fillStyle=sky;cx.fillRect(0,0,W,132);
+  /* mekani oblačići */
+  const cloud=(x,y,k)=>{cx.save();cx.translate(x,y);cx.scale(k,k);cx.fillStyle='rgba(255,255,255,.92)';cx.beginPath();cx.arc(-15,2,10,0,6.283);cx.arc(-3,-5,14,0,6.283);cx.arc(11,0,11,0,6.283);cx.arc(0,4,18,0,6.283);cx.fill();cx.restore()};
+  for(const f of [55,265,455])cloud(((f-cam*.12)%560+560)%560-40,29+(f%3)*7,.8+(f%2)*.13);
+  /* sunce */
+  cx.fillStyle='#ffe66d';cx.beginPath();cx.arc(420,32,17,0,6.283);cx.fill();
+  cx.strokeStyle='rgba(255,230,109,.75)';cx.lineWidth=4;cx.beginPath();cx.arc(420,32,23,0,6.283);cx.stroke();
+  /* tribine s velikim zaobljenim redovima */
+  cx.fillStyle='#5266bd';cx.fillRect(0,65,W,57);
+  const colors=['#ff6b6b','#ffd166','#06d6a0','#ffffff','#7bdff2','#c77dff'];
+  for(let row=0;row<4;row++)for(let i=-1;i<34;i++){
+    const x=((i*17-cam*.38)%W+W)%W,y=76+row*10;
+    cx.fillStyle=colors[(i*3+row*5+60)%colors.length];cx.beginPath();cx.arc(x,y,3.3,0,6.283);cx.fill();
+  }
+  /* prednji rub tribine */
+  cx.fillStyle='#ffb84d';cx.beginPath();cx.roundRect(0,112,W,13,6);cx.fill();
+  /* podloga i atletska staza */
+  cx.fillStyle=lg(0,126,0,H,['#8bd66b','#54b957','#329b55']);cx.fillRect(0,125,W,H-125);
+  cx.fillStyle='#ed765d';cx.beginPath();cx.roundRect(0,128,W,53,12);cx.fill();
+  cx.fillStyle='#f58b70';cx.beginPath();cx.roundRect(0,132,W,42,10);cx.fill();
+  cx.strokeStyle='rgba(255,255,255,.82)';cx.lineWidth=2;
+  for(let y=143;y<=170;y+=13){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}
+  /* oznake na stazi */
+  for(let i=Math.floor(cam/90);i<=Math.floor((cam+W)/90);i++){
+    const x=i*90-cam+2;cx.fillStyle='#ffe66d';cx.beginPath();cx.roundRect(x,115,86,11,5);cx.fill();
+  }
   cx.font='bold 15px system-ui,sans-serif';cx.textAlign='center';
-  for(let i=0;i<=(nm?-1:N);i++){const x=Math.round(X0+i*100*PPM-cam);if(x<-60||x>W+60)continue;
-    if(i===N){for(let y=128;y<H;y+=10)for(let k=0;k<2;k++){cx.fillStyle=((y/10|0)+k)&1?'#fff':'#111';cx.fillRect(x-10+k*10,y,10,10)}
-      cx.fillStyle='#cfd6e6';cx.fillRect(x-48,70,6,58);cx.fillRect(x+42,70,6,58);cx.fillStyle='#fff';cx.fillRect(x-52,64,104,20);cx.fillStyle='#0d1530';cx.fillText('CILJ',x,80)}
-    else{cx.fillStyle='rgba(255,255,255,.85)';cx.fillRect(x-2,128,4,H-128);cx.fillStyle='#fff';const wd=String(i*100).length*9+10;cx.fillRect(x-wd/2,88,wd,22);cx.fillRect(x-2,110,4,18);cx.fillStyle='#0d1530';cx.fillText(String(i*100),x,104)}}
+  for(let i=0;i<=(nm?-1:N);i++){
+    const x=Math.round(X0+i*100*PPM-cam);if(x<-60||x>W+60)continue;
+    if(i===N){
+      for(let y=128;y<180;y+=10)for(let k=0;k<2;k++){cx.fillStyle=((y/10|0)+k)&1?'#fff':'#29304d';cx.fillRect(x-10+k*10,y,10,10)}
+      cx.fillStyle='#fff';cx.beginPath();cx.roundRect(x-51,64,102,24,7);cx.fill();
+      cx.fillStyle='#ff6b6b';cx.beginPath();cx.roundRect(x-46,69,92,14,5);cx.fill();
+      cx.fillStyle='#fff';cx.fillText('CILJ',x,80);
+    }else{
+      cx.fillStyle='#fff';cx.beginPath();cx.roundRect(x-23,91,46,22,7);cx.fill();
+      cx.fillStyle='#35416f';cx.fillText(String(i*100),x,107);
+      cx.fillStyle='#ffe66d';cx.beginPath();cx.roundRect(x-3,113,6,13,3);cx.fill();
+    }
+  }
 }
 let CARTOON_RUNNER=false;
 function poly(p,f,e=.22){
@@ -513,7 +541,7 @@ function drawAt(px,p,a,gy,sc,J,S,F){
 function draw(){
   const cam=Math.max(0,ME.x-170);scene(cam);
   RIV.forEach((r,i)=>drawAt(RV[i].x-cam,RV[i].ph,RV[i].amp,r.gy,r.sc,r.J,r.S,r.F));
-  drawAt(ME.x-cam,ME.ph,ME.amp,GY,.86);
+  drawAt(ME.x-cam,ME.ph,ME.amp,GY,.76);
   miniUpdate();
 }
 function stepRun(o,dt){const dx=o.tx-o.x,sp=Math.min(Math.abs(dx),210*dt)*Math.sign(dx);o.x+=sp;o.ph+=Math.abs(sp)*.068;o.amp+=((Math.abs(o.tx-o.x)>.5?1:0)-o.amp)*Math.min(1,dt*9);return Math.abs(o.tx-o.x)>.5||o.amp>.03}
@@ -904,16 +932,52 @@ function shotAsk(){
   shotPips();shotScene(null,'Daljina: '+cm(SG.total)+' m');
   SG.clock=setInterval(()=>{SG.seconds=Math.max(0,Math.ceil(20-(performance.now()-SG.startedAt)/1000));const c=$('shot-clock'),bar=$('shot-timebar'),wrap=$('shot-timer');if(c)c.textContent=SG.seconds+' s';if(bar)bar.style.width=(SG.seconds/20*100)+'%';if(wrap)wrap.classList.toggle('low',SG.seconds<=5);if(SG.seconds===0)shotPick(-1,null,true)},100);
 }
+/* Atletičar u bacanju kugle: zasebna, čitljiva crtana poza */
+function drawThrower(x,ground,scale=1){
+  cx.save();cx.translate(x,ground);cx.scale(scale,scale);
+  /* sjena i noge */
+  cx.fillStyle='rgba(24,62,38,.22)';cx.beginPath();cx.ellipse(0,2,25,5,0,0,6.283);cx.fill();
+  const stroke=(color,w)=>{cx.strokeStyle=color;cx.lineWidth=w;cx.lineCap='round';cx.lineJoin='round'};
+  stroke('#26345e',8);cx.beginPath();cx.moveTo(-4,-25);cx.lineTo(-13,-5);cx.lineTo(-22,-2);cx.stroke();
+  stroke('#26345e',8);cx.beginPath();cx.moveTo(5,-25);cx.lineTo(14,-9);cx.lineTo(23,-7);cx.stroke();
+  /* tenisice */
+  cx.fillStyle='#fff';cx.beginPath();cx.roundRect(-31,-7,15,8,4);cx.fill();cx.beginPath();cx.roundRect(16,-12,16,8,4);cx.fill();
+  cx.fillStyle='#ffcf45';cx.fillRect(-29,-3,11,2);cx.fillRect(18,-8,11,2);
+  /* trup i dres */
+  cx.fillStyle='#2445a5';cx.beginPath();cx.moveTo(-11,-60);cx.quadraticCurveTo(-17,-55,-14,-39);cx.lineTo(-10,-24);cx.quadraticCurveTo(0,-18,12,-25);cx.lineTo(16,-42);cx.quadraticCurveTo(17,-55,9,-60);cx.closePath();cx.fill();
+  stroke('#172b70',2.5);cx.beginPath();cx.moveTo(-11,-60);cx.quadraticCurveTo(-17,-55,-14,-39);cx.lineTo(-10,-24);cx.quadraticCurveTo(0,-18,12,-25);cx.lineTo(16,-42);cx.quadraticCurveTo(17,-55,9,-60);cx.stroke();
+  cx.fillStyle='#ffe66d';cx.beginPath();cx.roundRect(-5,-52,9,20,3);cx.fill();
+  /* lijeva ruka savijena uz tijelo */
+  stroke('#bd7956',9);cx.beginPath();cx.moveTo(-10,-55);cx.lineTo(-21,-43);cx.lineTo(-13,-34);cx.stroke();
+  /* desna ruka podignuta za izbačaj */
+  stroke('#bd7956',10);cx.beginPath();cx.moveTo(10,-55);cx.lineTo(23,-66);cx.lineTo(31,-82);cx.stroke();
+  cx.fillStyle='#d99570';cx.beginPath();cx.arc(32,-84,5,0,6.283);cx.fill();
+  /* vrat i glava */
+  cx.fillStyle='#bd7956';cx.beginPath();cx.roundRect(-4,-67,9,12,4);cx.fill();
+  cx.fillStyle='#e7aa82';cx.beginPath();cx.ellipse(1,-77,12,14,-.12,0,6.283);cx.fill();
+  stroke('#8b523f',1.8);cx.beginPath();cx.ellipse(1,-77,12,14,-.12,0,6.283);cx.stroke();
+  /* kosa, traka i lice */
+  cx.fillStyle='#39291f';cx.beginPath();cx.arc(0,-84,11,Math.PI,Math.PI*2);cx.quadraticCurveTo(12,-88,11,-78);cx.lineTo(7,-82);cx.quadraticCurveTo(2,-87,-5,-82);cx.closePath();cx.fill();
+  cx.fillStyle='#ff5b62';cx.beginPath();cx.roundRect(-11,-82,22,4,2);cx.fill();
+  cx.fillStyle='#fff';cx.beginPath();cx.arc(6,-77,2.4,0,6.283);cx.fill();
+  cx.fillStyle='#26345e';cx.beginPath();cx.arc(7,-77,1.1,0,6.283);cx.fill();
+  cx.strokeStyle='#8b523f';cx.lineWidth=1.5;cx.beginPath();cx.arc(5,-71,3,0.2,1.8);cx.stroke();
+  /* kugla u ruci prije izbačaja */
+  const ball=cx.createRadialGradient(29,-91,1,32,-88,7);ball.addColorStop(0,'#fff');ball.addColorStop(1,'#697386');cx.fillStyle=ball;cx.beginPath();cx.arc(32,-91,6,0,6.283);cx.fill();
+  cx.restore();
+}
 /* scena: svijet je u metrima od kruga (SGX), a kamera (cam) prati kuglu */
 function shotScene(ball,msg,cam){
   cam=cam||0;scene(cam,1);
-  cx.fillStyle=lg(0,128,0,H,['#58b05c','#2f7d3a']);cx.fillRect(0,128,W,H-128);
-  for(let x=-(cam%40);x<W;x+=40){cx.fillStyle='rgba(255,255,255,.05)';cx.fillRect(x,128,20,H-128)}
+  cx.fillStyle=lg(0,126,0,H,['#a4e879','#5cbd62','#319653']);cx.fillRect(0,126,W,H-126);
+  /* veliki, blagi luk sektora bacanja */
+  cx.fillStyle='rgba(255,255,255,.13)';cx.beginPath();cx.moveTo(sx(0)-18,186);cx.quadraticCurveTo(245,108,520,132);cx.lineTo(520,210);cx.lineTo(sx(0)-18,210);cx.closePath();cx.fill();
+  for(let x=-(cam%52);x<W;x+=52){cx.fillStyle='rgba(255,255,255,.11)';cx.beginPath();cx.ellipse(x+18,158,13,3,0,0,6.283);cx.fill()}
   const sx=m=>SGX+m*SGK-cam;
-  cx.strokeStyle='rgba(255,255,255,.75)';cx.lineWidth=2;cx.beginPath();cx.ellipse(sx(0)-18,186,24,7,0,0,6.3);cx.stroke();
+  cx.fillStyle='#d96a53';cx.beginPath();cx.ellipse(sx(0)-18,186,27,9,0,0,6.3);cx.fill();cx.fillStyle='#f8a17e';cx.beginPath();cx.ellipse(sx(0)-18,184,23,6,0,0,6.3);cx.fill();cx.strokeStyle='#fff4d6';cx.lineWidth=2.5;cx.beginPath();cx.ellipse(sx(0)-18,184,23,6,0,0,6.3);cx.stroke();
   cx.font='bold 10px system-ui,sans-serif';cx.textAlign='center';cx.fillStyle='#fff';
   for(let m=5;m<=60;m+=5){const x=sx(m);if(x>-20&&x<W+20){cx.fillRect(x,m%10?160:150,1.5,m%10?30:48);cx.fillText(m+' m',x,208)}}
-  drawAt(sx(0)-18,0,0,186,.9,JE,SHN,SHF);
+  drawThrower(sx(0)-18,186,.78);
   if(SG.total>0){const x=sx(SG.total);cx.fillStyle='#ffd23f';cx.fillRect(x-1,168,2.5,26);cx.fillRect(x-1,168,11,7)}
   if(ball){const bx=ball.x-cam;cx.fillStyle='rgba(0,0,0,.25)';cx.beginPath();cx.ellipse(bx,192,6,2,0,0,6.3);cx.fill();
     const g=cx.createRadialGradient(bx-1.5,ball.y-1.5,1,bx,ball.y,6);g.addColorStop(0,'#e8ecf4');g.addColorStop(1,'#4a5164');cx.fillStyle=g;cx.beginPath();cx.arc(bx,ball.y,5.5,0,6.3);cx.fill()}
