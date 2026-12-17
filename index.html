@@ -277,110 +277,15 @@ input,textarea{font-weight:400;font-size:28px;background:#0d0b2b;border-color:va
 /* Granice bodovanja: odstupanje od točnog odgovora (udio) → metri. Sve iznad zadnje granice = 0 m. */
 const TIERS=[{max:0.02,m:100},{max:0.05,m:80},{max:0.10,m:50},{max:0.20,m:30},{max:0.40,m:10}];
 
-/* Banka pitanja. d = težina 1 do 5 (dnevni set ide od laganih prema teškim), a = točan odgovor, unit = jedinica, scale = s čime se mjeri odstupanje
-   (zadano je sam odgovor; za godine i slično stavi veći broj), year:1 = bez razdvajanja tisućica. */
-const BANK=[
-{d:1,q:'Koliko je metara duga maratonska utrka?',a:42195,unit:'m',info:'Službena duljina maratona je 42 195 m, odnosno 42,195 km.'},
-{d:1,q:'Na kojoj se visini od poda nalazi obruč košarkaškog koša?',a:305,unit:'cm',info:'Obruč je na 3,05 m, što je točno 10 stopa.'},
-{d:2,q:'Koje su godine održane prve moderne Olimpijske igre u Ateni?',a:1896,unit:'',year:1,scale:40,info:'Prve moderne Olimpijske igre održane su 1896. u Ateni.'},
-{d:3,q:'Koliko je poena Wilt Chamberlain postigao u jednoj NBA utakmici 1962.?',a:100,unit:'poena',info:'Chamberlain je 2. ožujka 1962. postigao 100 poena protiv New York Knicksa.'},
-{d:3,q:'Koliko je golova Davor Šuker postigao na Svjetskom prvenstvu 1998.?',a:6,unit:'golova',info:'Šuker je sa 6 golova osvojio Zlatnu kopačku na SP-u 1998.'},
-{d:3,q:'Koliko je sekundi trajao svjetski rekord Usaina Bolta na 100 m iz 2009.?',a:9.58,unit:'s',scale:3,info:'Bolt je 2009. u Berlinu istrčao 100 m za 9,58 s.'},
-{d:2,q:'Koliko je olimpijskih zlatnih medalja osvojio plivač Michael Phelps?',a:23,unit:'zlata',info:'Phelps ima 23 zlata i ukupno 28 olimpijskih medalja.'},
-{d:4,q:'Koliko kilograma teži kugla za bacanje kugle u muškoj konkurenciji?',a:7.26,unit:'kg',info:'Muška kugla teži 7,26 kg, odnosno 16 funti.'},
-{d:3,q:'Na kojoj je visini mreža u muškoj odbojci?',a:243,unit:'cm',info:'Mreža je za muškarce visoka 2,43 m, a za žene 2,24 m.'},
-{d:4,q:'Koje je godine odigran prvi turnir u Wimbledonu?',a:1877,unit:'',year:1,scale:40,info:'Prvi Wimbledon odigran je 1877. godine.'},
-{d:5,q:'Koliko je sati trajao najduži teniski meč, Isner protiv Mahuta u Wimbledonu 2010.?',a:11.08,unit:'h',scale:11,info:'Meč je trajao 11 sati i 5 minuta, raspoređenih na tri dana.'},
-{d:3,q:'Koliko je golova Pelé postigao na svjetskim prvenstvima?',a:12,unit:'golova',info:'Pelé je na četiri SP-a postigao 12 golova.'},
-{d:4,q:'Koje je godine osnovana FIFA?',a:1904,unit:'',year:1,scale:40,info:'FIFA je osnovana 1904. u Parizu.'},
-{d:3,q:'Koliko je metara širok nogometni gol?',a:7.32,unit:'m',info:'Gol je širok 7,32 m i visok 2,44 m.'},
-{d:3,q:'Koliko je metara dugačak teniski teren?',a:23.77,unit:'m',info:'Teren je dug 23,77 m, a za parove širok 10,97 m.'},
-{d:2,q:'Koliko je olimpijskih medalja ukupno osvojila Janica Kostelić?',a:6,unit:'medalja',info:'Janica Kostelić ima 4 zlata i 2 srebra s Igara 2002. i 2006.'},
-{d:4,q:'Koliko je metara Mike Powell skočio udalj 1991. i postavio svjetski rekord?',a:8.95,unit:'m',scale:8.95,info:'Powell je 1991. u Tokiju skočio 8,95 m.'},
-{d:3,q:'Koliko je bodova u maksimalnom brejku u snookeru?',a:147,unit:'bodova',info:'Maksimalni break je 147 bodova: 15 crvenih s crnom i svih šest boja.'},
-{d:2,q:'Koliko igrača jedne momčadi istodobno igra na terenu u ragbiju (rugby union)?',a:15,unit:'igrača',info:'Ragbi union igra se u sastavima od 15 igrača.'},
-{d:1,q:'Koliko prstenova ima olimpijski simbol?',a:5,unit:'prstenova',scale:5,info:'Pet isprepletenih prstenova simbolizira povezanost kontinenata; simbol je predstavljen 1913.'},
-{d:1,q:'Koliko igrača jedne momčadi istodobno igra na terenu u nogometu, računajući vratara?',a:11,unit:'igrača',scale:11,info:'Svaka momčad ima 11 igrača na terenu, među njima i vratara.'},
-{d:2,q:'Koje je godine osnovan Hajduk iz Splita?',a:1911,unit:'',year:1,scale:40,info:'Hajduk su 13. veljače 1911. u Pragu osnovali splitski studenti.'},
-{d:2,q:'Koliko je zlatnih medalja Jesse Owens osvojio na Olimpijskim igrama u Berlinu 1936.?',a:4,unit:'zlata',scale:4,info:'Owens je pobijedio na 100 m, 200 m, u skoku udalj i u štafeti 4x100 m.'},
-{d:3,q:'Koje je godine osnovan Međunarodni olimpijski odbor?',a:1894,unit:'',year:1,scale:40,info:'MOO je osnovan 23. lipnja 1894. na kongresu u Parizu.'},
-{d:3,q:'Koje je godine James Naismith izmislio košarku?',a:1891,unit:'',year:1,scale:40,info:'Naismith je košarku smislio u prosincu 1891. u Springfieldu, a koševi su bili košare za breskve.'},
-{d:3,q:'Koje je godine Nadia Comăneci dobila prvu savršenu ocjenu 10 u olimpijskoj gimnastici?',a:1976,unit:'',year:1,scale:40,info:'Comăneci je 1976. u Montrealu dobila prvu savršenu desetku na Olimpijskim igrama.'},
-{d:3,q:'Koje je godine Roger Bannister prvi istrčao milju ispod četiri minute?',a:1954,unit:'',year:1,scale:40,info:'Bannister je 6. svibnja 1954. u Oxfordu istrčao milju za 3:59,4.'},
-{d:3,q:'Koliko je godina imao Dražen Petrović kad je poginuo 1993.?',a:28,unit:'godina',scale:28,info:'Petrović je rođen 22. listopada 1964., a poginuo je 7. lipnja 1993. u prometnoj nesreći u Njemačkoj.'},
-{d:4,q:'Koje je godine rođen Pierre de Coubertin, utemeljitelj modernih Olimpijskih igara?',a:1863,unit:'',year:1,scale:40,info:'Coubertin je rođen 1. siječnja 1863. u Parizu.'},
-{d:4,q:'Koje je godine osnovan BAA, preteča NBA lige?',a:1946,unit:'',year:1,scale:40,info:'Basketball Association of America osnovana je 1946., a 1949. spajanjem s NBL-om nastala je NBA.'},
-{d:4,q:'Koliko je profesionalnih borbi u karijeri izgubio Muhammad Ali?',a:5,unit:'borbi',scale:5,info:'Ali je završio karijeru s 56 pobjeda i 5 poraza.'},
-{d:4,q:'Koje se godine prije Krista odigrala bitka kod Maratona, po kojoj je maraton dobio ime?',a:490,unit:'pr. Kr.',year:1,scale:100,info:'Prema legendi, glasnik je od Maratona do Atene pretrčao oko 40 km da objavi pobjedu.'},
-{d:5,q:'Koje je godine rođen Friedrich Ludwig Jahn, nazvan ocem modernog gimnastičkog pokreta?',a:1778,unit:'',year:1,scale:40,info:'Jahn je rođen 1778., a 1811. otvorio je prvo gimnastičko vježbalište u Berlinu.'},
-{d:5,q:'Koje je godine rođen Eugen Sandow, nazvan ocem modernog bodybuildinga?',a:1867,unit:'',year:1,scale:40,info:'Sandow je rođen 1867. u Königsbergu i postao je prva svjetska zvijezda bodybuildinga.'},
-{d:5,q:'Koje je godine rođen Joseph Pilates, tvorac pilatesa?',a:1883,unit:'',year:1,scale:40,info:'Pilates je rođen 1883. u Mönchengladbachu, a svoju je metodu nazvao Contrology.'},
-{d:5,q:'Koliko je sportaša startalo na prvom Ironmanu na Havajima 1978.?',a:15,unit:'sportaša',scale:15,info:'Startalo je 15 sportaša, a cilj ih je dostiglo 12.'}
-];
-
 /* Ručno zadana pitanja za pojedini dan (ima prednost). Ključ je datum GGGG-MM-DD, vrijednost niz od 8 pitanja.
    Ako datum nije ovdje, 8 pitanja iz banke bira se nasumično ali jednako za sve igrače tog dana. */
 const SCHEDULE={
  /* '2026-12-25':[ {q:'…',a:0,unit:'…',info:'…'}, … ], */
 };
 
-/* Dodatna ručno zadana pitanja; proširena baza dostupna je dnevnoj i slobodnim utrkama.
-   Oblik: [težina, pitanje, odgovor, jedinica, mjera odstupanja, objašnjenje]; jedinica 'Y:' označava godinu ('Y:pr. Kr.' godinu s oznakom). */
-const mk=([d,q,a,u,sc,i])=>{const y=typeof u==='string'&&u.startsWith('Y:');return{d,q,a,unit:y?u.slice(2):u,year:y?1:0,scale:sc||(y?40:undefined),info:i||''}};
-const LJ=[['St. Louisu',1904],['Stockholmu',1912],['Antwerpenu',1920],['Amsterdamu',1928],['Helsinkiju',1952],['Melbourneu',1956],['Rimu',1960],['Meksiku',1968],['Münchenu',1972],['Montréalu',1976],['Moskvi',1980],['Seulu',1988],['Barceloni',1992],['Atlanti',1996],['Sydneyju',2000],['Pekingu',2008],['Rio de Janeiru',2016]];
-const ZI=[['Sarajevu',1984],['Calgaryju',1988],['Lillehammeru',1994],['Naganu',1998],['Salt Lake Cityju',2002],['Torinu',2006],['Vancouveru',2010],['Sočiju',2014]];
-const SP=[['Švicarskoj',1954],['Čileu',1962],['Engleskoj',1966],['Argentini',1978],['Španjolskoj',1982],['SAD-u',1994],['Južnoj Africi',2010]];
-const EXTRA=[
-[1,'Koliko igrača jedne momčadi istodobno igra na terenu u košarci?',5,'igrača',5],
-[1,'Koliko igrača jedne momčadi istodobno igra na terenu u odbojci?',6,'igrača',6],
-[1,'Koliko čunjeva ima u kuglanju (bowling) u jednom postavljanju?',10,'čunjeva',10],
-[1,'Koliko rupa ima standardno golf igralište?',18,'rupa',18],
-[1,'Koje je godine Hrvatska igrala finale Svjetskog prvenstva u nogometu?',2018,'Y:',20],
-[2,'Koliko igrača jedne momčadi igra na terenu u rukometu, računajući vratara?',7,'igrača',7],
-[2,'Koliko je NBA naslova osvojio Michael Jordan?',6,'naslova',6],
-[2,'Koliko je naslova svjetskog prvaka u Formuli 1 osvojio Michael Schumacher?',7,'naslova',7],
-[2,'Koliko ininga ima standardna bejzbolska utakmica?',9,'ininga',9],
-[2,'Koje je godine Goran Ivanišević osvojio Wimbledon?',2001,'Y:',20],
-[2,'Koje je godine Luka Modrić osvojio Zlatnu loptu?',2018,'Y:',20],
-[2,'Koje je godine Hrvatska osvojila broncu na Svjetskom prvenstvu u Francuskoj?',1998,'Y:',20],
-[2,'Koliko je olimpijskih zlata osvojila Janica Kostelić?',4,'zlata',4],
-[3,'Koliko je poena par na većini standardnih golf igrališta s 18 rupa?',72,'poena',72],
-[3,'Koliko je NBA naslova osvojio Toni Kukoč?',3,'naslova',3],
-[3,'Koliko je naslova svjetskog prvaka u Formuli 1 osvojio Ayrton Senna?',3,'naslova',3],
-[3,'Koliko je NBA naslova osvojio Kobe Bryant?',5,'naslova',5],
-[3,'Koliko krugova staze od 400 m ima utrka na 10 000 m?',25,'krugova',25],
-[3,'Koliko je rundi u profesionalnoj boksačkoj borbi za svjetski naslov?',12,'rundi',12],
-[3,'Koje je godine odigran prvi Super Bowl?',1967,'Y:'],
-[3,'Koje je godine održana prva utrka Tour de France?',1903,'Y:'],
-[4,'Koliko je Wimbledona među pojedincima osvojio Roger Federer?',8,'naslova',8],
-[4,'Koliko je puta Rafael Nadal osvojio Roland Garros?',14,'puta',14],
-[4,'Koliko je Grand Slam turnira u pojedinačnoj konkurenciji osvojila Serena Williams?',23,'turnira',23],
-[4,'Koliko je olimpijskih zlata osvojio Usain Bolt?',8,'zlata',8,'Bolt ima 8 zlata, jedno mu je oduzeto 2017. zbog doping kazne štafetnog suigrača.'],
-[4,'Koliko je zlatnih medalja Mark Spitz osvojio na Igrama u Münchenu 1972.?',7,'zlata',7],
-[4,'Koliko je puta Eddy Merckx osvojio Tour de France?',5,'puta',5],
-[4,'Koliko je puta Arnold Schwarzenegger osvojio natjecanje Mr. Olympia?',7,'puta',7],
-[4,'Koliko je centimetara visoka prepona na utrci 110 m s preponama?',106.7,'cm',106.7],
-[4,'Koliki je svjetski rekord u skoku uvis (Javier Sotomayor, 1993.)?',2.45,'m',1],
-[4,'Koliko je sekundi trajao svjetski rekord Usaina Bolta na 200 m?',19.19,'s',5],
-[4,'Koliko je metara Bob Beamon skočio udalj na Igrama 1968.?',8.9,'m',8.9],
-[4,'Koliki je osobni rekord Blanke Vlašić u skoku uvis?',2.08,'m',1],
-[4,'Koje je godine Zagreb bio domaćin Univerzijade?',1987,'Y:'],
-[4,'Koje je godine Mate Parlov osvojio olimpijsko zlato u boksu?',1972,'Y:'],
-[4,'Koje je godine rođen Diego Maradona?',1960,'Y:'],
-[5,'Koliko je Wimbledona među pojedinkama osvojila Martina Navratilova?',9,'naslova',9],
-[5,'Koliko je ukupno olimpijskih medalja osvojila gimnastičarka Larisa Latinjina?',18,'medalja',18],
-[5,'Koje je godine Sergej Bubka prvi preskočio 6 metara s motkom?',1985,'Y:'],
-[5,'Koje je godine Jack LaLanne otvorio svoj prvi fitnes klub?',1936,'Y:'],
-[5,'Koliki je promjer rupe u golfu u milimetrima?',108,'mm',108]
-].map(mk).concat(
- LJ.map(([l,y])=>mk([y>=1980?3:4,'Koje su godine održane Ljetne olimpijske igre u '+l+'?',y,'Y:'])),
- ZI.map(([l,y])=>mk([l==='Sarajevu'?2:4,'Koje su godine održane Zimske olimpijske igre u '+l+'?',y,'Y:'])),
- SP.map(([l,y])=>mk([3,'Koje je godine održano Svjetsko prvenstvo u nogometu u '+l+'?',y,'Y:'])));
-
-
 /* ===== VANJSKA BAZA PITANJA: učitava se iz JSON datoteke ===== */
 const QUESTION_DB=SPORTS_DATABASE.questions;
-const ALL=BANK.concat(EXTRA,QUESTION_DB);
+const ALL=QUESTION_DB; /* sva pitanja su u JSON datoteci */
 const UNIQUE_ALL=Array.from(new Map(ALL.map((q,i)=>[q.factId||('legacy:'+i),q])).values());
 // Miješanje po sportu i tipu pitanja: izbjegava uzastopna pitanja iz iste teme.
 function mixTopics(input,random=Math.random){
@@ -420,7 +325,14 @@ function dailyQuestions(){
 }
 let Q=dailyQuestions(),N=Q.length,TRACK=N*100;
 
-function score(q,g){const e=Math.abs(g-q.a)/(q.scale||q.a);for(const t of TIERS)if(e<=t.max)return t.m;return 0}
+/* tekstualni odgovori: zanemaruju se kvačice i velika slova, a manja tipfeler greška se ispravlja */
+const norm=t=>String(t).toLowerCase().replace(/đ/g,'d').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+function dist2(a,b){const m=[...Array(a.length+1)].map((_,i)=>[i]);for(let j=1;j<=b.length;j++)m[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+    if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])m[i][j]=Math.min(m[i][j],m[i-2][j-2]+1)}
+  return m[a.length][b.length]}
+const matches=(q,g)=>(q.accept||[q.a]).some(x=>{const a=norm(x),b=norm(g);return dist2(a,b)<=(a.length>8?2:a.length>3?1:0)});
+function score(q,g){if(q.type==='text')return matches(q,g)?100:0;const e=Math.abs(g-q.a)/(q.scale||q.a);for(const t of TIERS)if(e<=t.max)return t.m;return 0}
 function parse(s){s=s.trim().replace(/\s/g,'').replace(/\.$/,'');if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,'');s=s.replace(',','.');return /^-?\d+(\.\d+)?$/.test(s)?parseFloat(s):NaN}
 const fmt=(n,q)=>q.year?Math.round(n)+'.':n.toLocaleString('hr-HR',{maximumFractionDigits:2});
 const MSG={100:'Pogodak u metu!',80:'Gotovo savršeno!',50:'Vrlo blizu!',30:'Solidno, ali može bolje.',10:'Daleko, ali ipak koračić naprijed.',0:'Promašaj, ostaješ na mjestu.'};
@@ -655,7 +567,7 @@ const unitHint=q=>UNITS[q.unit]?' <span class="mute">(odgovor u '+UNITS[q.unit]+
 function renderAsk(){
   const q=Q[st.res.length];
   $('card').innerHTML='<div class="qh"><p class="mute">Pitanje '+(st.res.length+1)+' od '+N+'</p><span class="mute" role="img" aria-label="Težina '+(q.d||3)+' od 5">'+'●'.repeat(q.d||3)+'○'.repeat(5-(q.d||3))+'</span></div><div class="tm" id="tbox"><div class="tb"><i id="tbar"></i></div><b id="tsec">30</b></div><h2>'+q.q+unitHint(q)+'</h2>'
-   +'<div class="row"><input id="g" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="'+(q.year?'Upiši godinu':'Tvoj odgovor')+'" aria-label="Tvoj odgovor">'+(q.unit?'<span class="unit">'+q.unit+'</span>':'')+'</div>'
+   +'<div class="row"><input id="g" type="text" inputmode="'+(q.type==='text'?'text':'decimal')+'" autocomplete="off" enterkeyhint="done" placeholder="'+(q.year?'Upiši godinu':q.type==='text'?'Upiši ime i/ili prezime':'Tvoj odgovor')+'" aria-label="Tvoj odgovor">'+(q.unit?'<span class="unit">'+q.unit+'</span>':'')+'</div>'
    +'<button class="btn" id="ok">Potvrdi odgovor</button><p class="err" id="err" role="alert"></p>';
   $('ok').onclick=()=>submit();
   $('g').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();submit()}};
@@ -672,15 +584,17 @@ function startTimer(){
 }
 function submit(timeout){
   if(lock)return;
-  const el=$('g');let g=el?parse(el.value):NaN;
-  if(isNaN(g)){if(!timeout){$('err').textContent='Upiši broj, na primjer 42195 ili 9,58.';return}g=null}
+  const el=$('g'),tq=Q[st.res.length].type==='text';let g=el?(tq?(el.value.trim()||NaN):parse(el.value)):NaN;
+  if(typeof g!=='string'&&isNaN(g)){if(!timeout){$('err').textContent=tq?'Upiši svoj odgovor.':'Upiši broj, na primjer 42195 ili 9,58.';return}g=null}
   lock=1;clearInterval(tmr);
   const q=Q[st.res.length],m=g==null?0:score(q,g);
-  st.res.push({g,m});save();if(st.res.length>=N&&MODE==='daily')syncDay();setMeter();moveRunner(dist(),m);moveRivals(st.res.length);renderFeedback(q,g,m);
+  let typed;if(tq&&g!==null){if(m){if(norm(g)!==norm(q.a)&&!q.accept.some(x=>norm(x)===norm(g)))typed=g;g=q.a}}
+  st.res.push({g,m,typed});save();if(st.res.length>=N&&MODE==='daily')syncDay();setMeter();moveRunner(dist(),m);moveRivals(st.res.length);renderFeedback(q,g,m);
 }
 /* Krivulja koristi isključivo stvarne odgovore članova grupe. Bez stvarnih podataka ne prikazujemo izmišljenu raspodjelu. */
 const acc=(q,v)=>Math.max(0,1-Math.abs(v-q.a)/(q.scale||q.a)/.4)*100;
 function chart(q,g){
+  if(q.type==='text')return '';
   const qi=st.res.length-1,o=RIV.map(r=>r.answers[qi]).filter(a=>a&&a.g!==null&&a.g!==undefined&&Number.isFinite(Number(a.g))).map(a=>Number(a.g));
   if(!o.length)return '<p class="mute" style="margin-top:8px">Krivulja će se prikazati kada budu dostupni stvarni odgovori članova tvoje grupe. Probni podaci nisu prikazani.</p>';
   const n=o.length,A=o.map(v=>acc(q,v)),mu=A.reduce((s,v)=>s+v,0)/n,sd=Math.sqrt(A.reduce((s,v)=>s+(v-mu)**2,0)/n)||8,ga=g==null?null:acc(q,g),X=v=>10+v*2.8,pts=[];
@@ -700,6 +614,7 @@ function chart(q,g){
    +'<p class="mute" style="margin-top:8px">Prikazano je '+n+' stvarnih odgovora članova tvoje grupe. Vrh krivulje označava najčešću točnost odgovora.</p>';
 }
 function table(q,m){
+  if(q.type==='text')return '<p class="mute">Točan odgovor nosi +100 m, netočan 0 m.</p>';
   const s=q.scale||q.a,f=v=>fmt(v,q);
   return '<table class="rng"><caption>Odgovori koji nose barem toliko metara</caption>'+TIERS.slice().reverse().map(t=>{
     let lo=Math.max(0,q.a-t.max*s),hi=q.a+t.max*s;if(q.year){lo=Math.ceil(lo-1e-9);hi=Math.floor(hi+1e-9)}
@@ -708,7 +623,7 @@ function table(q,m){
 function renderFeedback(q,g,m){
   const last=st.res.length>=N,none=g==null;fbAt=Date.now();
   $('card').innerHTML='<span class="badge t'+m+'">+'+m+' m</span><h2 style="margin-top:12px">'+(none?'Vrijeme je isteklo.':MSG[m])+'</h2>'
-   +'<dl><dt>Tvoj odgovor</dt><dd>'+(none?'bez odgovora':fmt(g,q)+' '+q.unit)+'</dd><dt>Točan odgovor</dt><dd>'+fmt(q.a,q)+' '+q.unit+'</dd></dl>'
+   +'<dl><dt>Tvoj odgovor</dt><dd>'+(none?'bez odgovora':q.type==='text'?esc(st.res[st.res.length-1].g)+(st.res[st.res.length-1].typed?' <span class="mute">(ispravljeno iz „'+esc(st.res[st.res.length-1].typed)+'“)</span>':''):fmt(g,q)+' '+q.unit)+'</dd><dt>Točan odgovor</dt><dd>'+fmt(q.a,q)+' '+q.unit+'</dd></dl>'
    +(q.info?'<p class="info">'+q.info+'</p>':'')+chart(q,g)+table(q,m)+'<button class="btn" id="next">'+(last?'Prikaži rezultat':'Sljedeće pitanje')+'</button>';
   $('next').onclick=()=>{if(Date.now()-fbAt<600)return;last?renderDone():renderAsk()};
 }
@@ -744,6 +659,7 @@ function review(){
   return '<ol class="rev">'+Q.map((q,i)=>{
     const r=st.res[i],ex=examples(q,r.g),
     chips=ms=>{const c=ms.map(m=>[m,ex(m)]).filter(x=>x[1]!==undefined);return c.length?c.map(x=>'<span class="chip t'+x[0]+'">'+fmt(x[1],q)+' <b>+'+x[0]+' m</b></span>').join(''):'<span class="mute">nema</span>'};
+    if(q.type==='text')return '<li><div class="rq">'+(i+1)+'. '+q.q+'</div><div>Tvoj odgovor: <b>'+(r.g==null?'bez odgovora':esc(r.g))+'</b> (+'+r.m+' m), točno: '+q.a+'</div></li>';
     return '<li><div class="rq">'+(i+1)+'. '+q.q+'</div><div>Tvoj odgovor: <b>'+(r.g==null?'bez odgovora':fmt(r.g,q)+' '+q.unit)+'</b> (+'+r.m+' m), točno: '+fmt(q.a,q)+' '+q.unit+'</div>'
      +'<div class="chips"><span class="mute">Bolji odgovori:</span>'+chips(T.filter(m=>m>r.m))+'</div><div class="chips"><span class="mute">Gori odgovori:</span>'+chips(T.filter(m=>m<r.m))+'</div></li>'}).join('')+'</ol>';
 }
