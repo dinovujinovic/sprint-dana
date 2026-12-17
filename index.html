@@ -426,13 +426,12 @@ const fmt=(n,q)=>q.year?Math.round(n)+'.':n.toLocaleString('hr-HR',{maximumFract
 const MSG={100:'Pogodak u metu!',80:'Gotovo savršeno!',50:'Vrlo blizu!',30:'Solidno, ali može bolje.',10:'Daleko, ali ipak koračić naprijed.',0:'Promašaj, ostaješ na mjestu.'};
 const EMO={0:'⬜',10:'🟥',30:'🟧',50:'🟨',80:'🟩',100:'🟦'};
 function comparisonScores(){
+  /* uspoređuju se samo članovi grupe; bez njih igrač je sam i dobiva zlato */
   const group=RIV.filter(r=>Array.isArray(r.answers)&&r.answers.length).map(r=>r.answers.reduce((sum,a)=>sum+(Number(a?.m)||0),0));
-  if(group.length)return{scores:group,source:'grupi'};
-  const history=Object.entries(typeof allDays==='function'?allDays():{}).filter(([day,v])=>day!==KEY&&Number.isFinite(Number(v?.t))).map(([,v])=>Number(v.t));
-  return{scores:history,source:'tvojim prijašnjim rezultatima'};
+  return{scores:group,source:group.length?'grupi':'sam'};
 }
 function rankInfo(d){const c=comparisonScores(),ahead=c.scores.filter(v=>v>d).length,place=ahead+1;
-  return{...c,ahead,place,medal:c.scores.length?(ahead===0?'🥇 Zlatna':ahead===1?'🥈 Srebrna':ahead===2?'🥉 Brončana':''):'',label:c.scores.length?(ahead===0?'Zlatna medalja':ahead===1?'Srebrna medalja':ahead===2?'Brončana medalja':'4. mjesto ili niže'):'Osobni rezultat'};
+  return{...c,ahead,place,medal:['🥇 Zlatna','🥈 Srebrna','🥉 Brončana'][ahead]||'',label:'4. mjesto ili niže'};
 }
 const rate=d=>{const r=rankInfo(d);return r.medal?r.medal+' medalja':r.label};
 
@@ -448,7 +447,7 @@ $('of').textContent=' / '+TRACK+' m';
 $('date').textContent=now.toLocaleDateString('hr-HR',{weekday:'long',day:'numeric',month:'long'});
 function initPips(){$('pips').innerHTML='<i class="pip"></i>'.repeat(N);$('pips').style.gap=N>20?'1px':''}
 initPips();
-function initLegend(){$('legend').innerHTML=TIERS.map(t=>'<li>Odstupanje do '+Math.round(t.max*100)+' % od točnog odgovora: +'+t.m+' m</li>').join('')+'<li>Veće odstupanje: ostaješ na mjestu (0 m)</li><li>Medalje se dodjeljuju prema poretku u grupi: 1. zlato, 2. srebro, 3. bronca, 4. mjesto i niže bez medalje.</li>'}
+function initLegend(){$('legend').innerHTML=TIERS.map(t=>'<li>Odstupanje do '+Math.round(t.max*100)+' % od točnog odgovora: +'+t.m+' m</li>').join('')+'<li>Veće odstupanje: ostaješ na mjestu (0 m)</li><li>Medalje se dodjeljuju prema poretku u grupi: 1. zlato, 2. srebro, 3. bronca, 4. mjesto i niže bez medalje. Ako si sam/a (bez grupe ili drugih rezultata), dobivaš zlato.</li>'}
 initLegend();
 
 /* ===== SCENA: staza u stilu 64/128-bitnih igara, pogled sa strane, kamera prati trkača ===== */
@@ -491,7 +490,7 @@ function scene(cam,nm){
 /* ===== RETRO PIKSEL ATLETIČAR ===== */
 /* crta u stvarnim pikselima platna: debele "stepenaste" linije s tamnim obrubom */
 function pixelMan(ox,o,ball){
-  const m=cx.getTransform(),k=m.a*1.2,X=v=>Math.round(m.a*ox+m.e+v*k),Y=v=>Math.round(m.d*GY+m.f+v*k),W1=v=>Math.max(2,Math.round(v*k));
+  const m=cx.getTransform(),k=m.a,X=v=>Math.round(m.a*ox+m.e+v*k),Y=v=>Math.round(m.d*GY+m.f+v*k),W1=v=>Math.max(2,Math.round(v*k));
   cx.save();cx.setTransform(1,0,0,1,0,0);
   const INK='#141030',sq=(x,y,w,c)=>{cx.fillStyle=c;cx.fillRect(x-(w>>1),y-(w>>1),w,w)};
   const line=(a,b,w,c,e=1)=>{const x0=X(a[0]),y0=Y(a[1]),x1=X(b[0]),y1=Y(b[1]),n=Math.max(1,Math.abs(x1-x0),Math.abs(y1-y0)),t=W1(w);
@@ -605,18 +604,18 @@ function podiumOrder(){
 function podiumDraw(){
   const o=podiumOrder(),XS=[240,164,316],HS=[54,38,24],CS=['#e0a526','#9aa4b5','#b8793a'],fl=192;
   scene(1e6);cx.textAlign='center';
-  [1,0,2].forEach(i=>{const x=XS[i],h=HS[i];cx.fillStyle=lg(0,fl-h,0,fl,['#2c6f94','#12233f']);cx.fillRect(x-35,fl-h,70,h);cx.fillStyle=CS[i];cx.fillRect(x-35,fl-h,70,5);cx.fillStyle='#1d1a4d';cx.font='30px VT323,monospace';cx.fillText(String(i+1),x,fl-h+30)});
+  [1,0,2].forEach(i=>{const x=XS[i],h=HS[i];cx.fillStyle=lg(0,fl-h,0,fl,['#fff6e0','#b9b3dd']);cx.fillRect(x-35,fl-h,70,h);cx.fillStyle=CS[i];cx.fillRect(x-35,fl-h,70,5);cx.fillStyle='#1d1a4d';cx.font='30px VT323,monospace';cx.fillText(String(i+1),x,fl-h+30)});
   const put=(r,x,gy)=>{
     const me=r===0,rv=RIV[r-1],t=(me?'Ti ':rv.n+' ')+o.tot[r]+' m';
     drawAt(x,0,0,gy,.85,me?JE:rv.J,me?SHN:rv.S,me?SHF:rv.F);
-    cx.font='16px VT323,monospace';cx.textAlign='center';const pw=cx.measureText(t).width+12,y=gy-78;
-    cx.fillStyle=me?'#4be3ff':'rgba(255,255,255,.92)';cx.fillRect(x-pw/2,y-13,pw,15);cx.fillStyle='#0d1530';cx.fillText(t,x,y-2);
+    cx.font='16px VT323,monospace';cx.textAlign='center';const pw=cx.measureText(t).width+12,y=gy-90;
+    cx.fillStyle=me?'#ffc93c':'rgba(255,255,255,.92)';cx.fillRect(x-pw/2,y-13,pw,15);cx.fillStyle='#0d1530';cx.fillText(t,x,y-2);
   };
   o.slots.forEach((r,i)=>{if(r!==null)put(r,XS[i],fl-HS[i])});
   o.side.forEach((r,k)=>put(r,408-k*60,fl));
-  const rank=rankInfo(o.tot[0]),ps=o.order.indexOf(0),msg=rank.medal?rank.medal+' medalja — '+rank.place+'. mjesto u '+(rank.source==='grupi'?'grupi':'osobnom poretku'):rank.scores.length?'4. mjesto ili niže — '+rank.place+'. mjesto, nastavi se truditi':'Nema usporednih rezultata — ovo je tvoj početni osobni rezultat.';
+  const rank=rankInfo(o.tot[0]),ps=o.order.indexOf(0),msg=rank.source==='sam'?'🥇 Zlatna medalja':rank.medal?rank.medal+' medalja — '+rank.place+'. mjesto u grupi':'4. mjesto ili niže — '+rank.place+'. mjesto, nastavi se truditi';
   cx.font='18px VT323,monospace';const mw=cx.measureText(msg).width+24;
-  cx.fillStyle='rgba(8,12,34,.65)';cx.fillRect(240-mw/2,8,mw,24);cx.fillStyle='#4be3ff';cx.fillText(msg,240,25);
+  cx.fillStyle='rgba(8,12,34,.65)';cx.fillRect(240-mw/2,8,mw,24);cx.fillStyle='#ffc93c';cx.fillText(msg,240,25);
 }
 function podium(){RP=2;podiumDraw()}
 /* zastori: spuštaju se preko staze i trkača, a zatim se otvaraju i otkrivaju postolje */
@@ -624,10 +623,10 @@ function curtains(cv,op){
   const hh=H*cv,pw=W/2;
   [0,1].forEach(side=>{
     const x0=side?pw+op*pw:-op*pw;
-    for(let i=0;i<12;i++){const x=x0+i*(pw/12);cx.fillStyle=lg(x,0,x+pw/12,0,['#0d0b2b','#1d527c','#0d0b2b']);cx.fillRect(x,0,pw/12+1,hh)}
-    cx.fillStyle='#4be3ff';cx.fillRect(x0,Math.max(0,hh-5),pw,5);
+    for(let i=0;i<12;i++){const x=x0+i*(pw/12);cx.fillStyle=lg(x,0,x+pw/12,0,['#6e1224','#b02a43','#6e1224']);cx.fillRect(x,0,pw/12+1,hh)}
+    cx.fillStyle='#ffc93c';cx.fillRect(x0,Math.max(0,hh-5),pw,5);
   });
-  cx.fillStyle='#4be3ff';cx.fillRect(0,0,W,6);
+  cx.fillStyle='#ffc93c';cx.fillRect(0,0,W,6);
 }
 function curtainSeq(){
   const id=++REPID,t0=performance.now(),D1=900,P=300,D2=1500,e=u=>u*u*(3-2*u);
@@ -1005,7 +1004,7 @@ function shotThrow(){
   const tk=++SG.tk,m=SG.total,xl=SGX+Math.max(m,1.5)*SGK,H0=40+m*3.5,dur=1500+m*70,WIND=1500,t0=performance.now();
   $('card').innerHTML='<p class="mute">Bacanje kugle</p><h2>Zalet i izbačaj…</h2>';
   /* kugla kreće točno iz šake u trenutku izbačaja */
-  const rel=TP.find(k=>k[0]===RELEASE)[9],x0=SGX-18+(rel[0]+3)*THS*1.2,y0=186+(rel[1]-3)*THS*1.2;
+  const rel=TP.find(k=>k[0]===RELEASE)[9],x0=SGX-18+(rel[0]+3)*THS,y0=186+(rel[1]-3)*THS;
   const pos=u=>({x:x0+(xl-x0)*u,y:y0+(190-y0)*u-H0*4*u*(1-u)});
   const fin=()=>{const b=pos(1);shotScene(b,m?'Daljina: '+cm(m)+' m':'Prekršaj!',Math.max(0,b.x-150),1);shotDone()};
   const f=t=>{
