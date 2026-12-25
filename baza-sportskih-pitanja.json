@@ -1,6 +1,6 @@
 {
  "name": "Sprint dana – baza sportskih pitanja",
- "version": 4,
+ "version": 5,
  "language": "hr",
  "question_records": 208,
  "base_facts": 208,
@@ -374,7 +374,7 @@
   },
   {
    "d": 3,
-   "q": "Koliko golova postigao je Davor Šuker na Svjetskom prvenstvu 1998.?",
+   "q": "Koliko je golova postigao Davor Šuker na Svjetskom prvenstvu 1998.?",
    "a": 6,
    "unit": "golova",
    "year": 0,
@@ -386,7 +386,7 @@
   },
   {
    "d": 3,
-   "q": "Koliko golova postigao je Just Fontaine na Svjetskom prvenstvu 1958.?",
+   "q": "Koliko je golova postigao Just Fontaine na Svjetskom prvenstvu 1958.?",
    "a": 13,
    "unit": "golova",
    "year": 0,
@@ -410,7 +410,7 @@
   },
   {
    "d": 4,
-   "q": "Koliko Zlatnih lopti osvojio je Lionel Messi do kraja 2023.?",
+   "q": "Koliko je Zlatnih lopti osvojio Lionel Messi do kraja 2023.?",
    "a": 8,
    "unit": "nagrada",
    "year": 0,
@@ -422,7 +422,7 @@
   },
   {
    "d": 4,
-   "q": "Koliko naslova Lige prvaka osvojio je Real Madrid do 2024.?",
+   "q": "Koliko je naslova Lige prvaka osvojio Real Madrid do 2024.?",
    "a": 15,
    "unit": "naslova",
    "year": 0,
@@ -518,7 +518,7 @@
   },
   {
    "d": 2,
-   "q": "Koliko poena u košarci vrijedi pogodak iza linije udaljenijeg koša?",
+   "q": "Koliko poena u košarci vrijedi pogodak iza linije za tri poena?",
    "a": 3,
    "unit": "poena",
    "year": 0,
@@ -542,7 +542,7 @@
   },
   {
    "d": 3,
-   "q": "Koliko poena postigao je Wilt Chamberlain u jednoj NBA utakmici 1962.?",
+   "q": "Koliko je poena postigao Wilt Chamberlain u jednoj NBA utakmici 1962.?",
    "a": 100,
    "unit": "poena",
    "year": 0,
@@ -554,7 +554,7 @@
   },
   {
    "d": 3,
-   "q": "Koliko NBA naslova osvojio je Michael Jordan?",
+   "q": "Koliko je NBA naslova osvojio Michael Jordan?",
    "a": 6,
    "unit": "naslova",
    "year": 0,
@@ -566,7 +566,7 @@
   },
   {
    "d": 3,
-   "q": "Koliko NBA naslova osvojio je Kobe Bryant?",
+   "q": "Koliko je NBA naslova osvojio Kobe Bryant?",
    "a": 5,
    "unit": "naslova",
    "year": 0,
@@ -578,7 +578,7 @@
   },
   {
    "d": 3,
-   "q": "Koliko NBA naslova osvojio je Toni Kukoč?",
+   "q": "Koliko je NBA naslova osvojio Toni Kukoč?",
    "a": 3,
    "unit": "naslova",
    "year": 0,
@@ -602,7 +602,7 @@
   },
   {
    "d": 4,
-   "q": "Koliko poena postigao je Kobe Bryant u utakmici protiv Toronta 2006.?",
+   "q": "Koliko je poena postigao Kobe Bryant u utakmici protiv Toronta 2006.?",
    "a": 81,
    "unit": "poena",
    "year": 0,
@@ -770,7 +770,7 @@
   },
   {
    "d": 3,
-   "q": "Koliko Grand Slam pojedinačnih naslova osvojila je Serena Williams?",
+   "q": "Koliko je Grand Slam pojedinačnih naslova osvojila Serena Williams?",
    "a": 23,
    "unit": "naslova",
    "year": 0,
@@ -782,7 +782,7 @@
   },
   {
    "d": 3,
-   "q": "Koliko naslova Roland Garrosa osvojio je Rafael Nadal?",
+   "q": "Koliko je naslova Roland Garrosa osvojio Rafael Nadal?",
    "a": 14,
    "unit": "naslova",
    "year": 0,
@@ -794,7 +794,7 @@
   },
   {
    "d": 3,
-   "q": "Koliko naslova Wimbledona osvojio je Roger Federer?",
+   "q": "Koliko je naslova Wimbledona osvojio Roger Federer?",
    "a": 8,
    "unit": "naslova",
    "year": 0,
@@ -806,7 +806,7 @@
   },
   {
    "d": 4,
-   "q": "Koliko Grand Slam pojedinačnih naslova osvojila je Margaret Court?",
+   "q": "Koliko je Grand Slam pojedinačnih naslova osvojila Margaret Court?",
    "a": 24,
    "unit": "naslova",
    "year": 0,
@@ -890,7 +890,7 @@
   },
   {
    "d": 3,
-   "q": "Koliko olimpijskih zlatnih medalja osvojio je Teddy Riner do Igara 2024.?",
+   "q": "Koliko je olimpijskih zlatnih medalja osvojio Teddy Riner do Igara 2024.?",
    "a": 5,
    "unit": "zlata",
    "year": 0,
@@ -928,7 +928,7 @@
    "d": 2,
    "q": "Koliko rundi ima olimpijski boksački meč prema suvremenom formatu?",
    "a": 3,
-   "unit": "rundi",
+   "unit": "runde",
    "year": 0,
    "scale": 3,
    "info": "Olimpijski boks koristi format od tri runde.",
@@ -938,7 +938,7 @@
   },
   {
    "d": 3,
-   "q": "Koliko profesionalnih pobjeda ostvario je Muhammad Ali?",
+   "q": "Koliko je profesionalnih pobjeda ostvario Muhammad Ali?",
    "a": 56,
    "unit": "pobjeda",
    "year": 0,
@@ -950,7 +950,7 @@
   },
   {
    "d": 3,
-   "q": "Koliko profesionalnih poraza imao je Muhammad Ali?",
+   "q": "Koliko je profesionalnih poraza imao Muhammad Ali?",
    "a": 5,
    "unit": "poraza",
    "year": 0,
@@ -974,7 +974,7 @@
   },
   {
    "d": 1,
-   "q": "Koliko dug je olimpijski bazen?",
+   "q": "Koliko je dug olimpijski bazen?",
    "a": 50,
    "unit": "m",
    "year": 0,
@@ -998,7 +998,7 @@
   },
   {
    "d": 3,
-   "q": "Koliko olimpijskih zlatnih medalja osvojio je Michael Phelps?",
+   "q": "Koliko je olimpijskih zlatnih medalja osvojio Michael Phelps?",
    "a": 23,
    "unit": "zlata",
    "year": 0,
@@ -1010,7 +1010,7 @@
   },
   {
    "d": 3,
-   "q": "Koliko ukupno olimpijskih medalja osvojio je Michael Phelps?",
+   "q": "Koliko je ukupno olimpijskih medalja osvojio Michael Phelps?",
    "a": 28,
    "unit": "medalja",
    "year": 0,
@@ -1094,7 +1094,7 @@
   },
   {
    "d": 3,
-   "q": "Koliko olimpijskih medalja osvojila je Larisa Latinjina?",
+   "q": "Koliko je olimpijskih medalja osvojila Larisa Latinjina?",
    "a": 18,
    "unit": "medalja",
    "year": 0,
@@ -1190,7 +1190,7 @@
   },
   {
    "d": 3,
-   "q": "Koliko olimpijskih zlatnih medalja osvojila je Janica Kostelić?",
+   "q": "Koliko je olimpijskih zlatnih medalja osvojila Janica Kostelić?",
    "a": 4,
    "unit": "zlata",
    "year": 0,
@@ -1202,7 +1202,7 @@
   },
   {
    "d": 3,
-   "q": "Koliko ukupno olimpijskih medalja osvojila je Janica Kostelić?",
+   "q": "Koliko je ukupno olimpijskih medalja osvojila Janica Kostelić?",
    "a": 6,
    "unit": "medalja",
    "year": 0,
@@ -1274,7 +1274,7 @@
   },
   {
    "d": 3,
-   "q": "Koliko naslova svjetskog prvaka Formule 1 osvojio je Michael Schumacher?",
+   "q": "Koliko je naslova svjetskog prvaka Formule 1 osvojio Michael Schumacher?",
    "a": 7,
    "unit": "naslova",
    "year": 0,
@@ -1286,7 +1286,7 @@
   },
   {
    "d": 3,
-   "q": "Koliko naslova svjetskog prvaka Formule 1 osvojio je Lewis Hamilton do 2024.?",
+   "q": "Koliko je naslova svjetskog prvaka Formule 1 osvojio Lewis Hamilton do 2024.?",
    "a": 7,
    "unit": "naslova",
    "year": 0,
@@ -1358,7 +1358,7 @@
   },
   {
    "d": 3,
-   "q": "Koliko olimpijskih zlatnih medalja osvojio je Jesse Owens u Berlinu 1936.?",
+   "q": "Koliko je olimpijskih zlatnih medalja osvojio Jesse Owens u Berlinu 1936.?",
    "a": 4,
    "unit": "zlata",
    "year": 0,
@@ -2523,7 +2523,7 @@
   {
    "d": 3,
    "type": "text",
-   "q": "Koji hrvatski gimnastičar je izmislio svoj element u gimnastici?",
+   "q": "Koji je hrvatski gimnastičar izmislio svoj element u gimnastici?",
    "a": "Možnik",
    "accept": [
     "Možnik",
@@ -2538,5 +2538,1168 @@
    "factId": "Gimnastika|element Možnik"
   }
  ],
- "description": "Sportska baza s izravno formuliranim pitanjima; dnevni i slobodni kvizovi miješaju sportove i tipove pitanja kako se iste teme ne bi nizale."
+ "description": "Sportska baza s izravno formuliranim pitanjima; dnevni i slobodni kvizovi miješaju sportove i tipove pitanja kako se iste teme ne bi nizale.",
+ "mini": [
+  {
+   "q": "Koji je grad bio domaćin Ljetnih olimpijskih igara 1896.?",
+   "a": "Atena",
+   "wrong": [
+    "Montréal",
+    "Berlin",
+    "München"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Ljetnih olimpijskih igara 1900.?",
+   "a": "Pariz",
+   "wrong": [
+    "Sydney",
+    "Antwerpen",
+    "Atena"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Ljetnih olimpijskih igara 1904.?",
+   "a": "St. Louis",
+   "wrong": [
+    "Rio de Janeiro",
+    "Atlanta",
+    "Montréal"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Ljetnih olimpijskih igara 1908.?",
+   "a": "London",
+   "wrong": [
+    "St. Louis",
+    "Antwerpen",
+    "Rio de Janeiro"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Ljetnih olimpijskih igara 1912.?",
+   "a": "Stockholm",
+   "wrong": [
+    "Ciudad de México",
+    "Antwerpen",
+    "Atena"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Ljetnih olimpijskih igara 1920.?",
+   "a": "Antwerpen",
+   "wrong": [
+    "Pariz",
+    "Atlanta",
+    "London"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Ljetnih olimpijskih igara 1928.?",
+   "a": "Amsterdam",
+   "wrong": [
+    "Atlanta",
+    "Seul",
+    "Pariz"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Ljetnih olimpijskih igara 1932.?",
+   "a": "Los Angeles",
+   "wrong": [
+    "Antwerpen",
+    "St. Louis",
+    "Atlanta"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Ljetnih olimpijskih igara 1936.?",
+   "a": "Berlin",
+   "wrong": [
+    "London",
+    "Sydney",
+    "St. Louis"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Ljetnih olimpijskih igara 1952.?",
+   "a": "Helsinki",
+   "wrong": [
+    "Antwerpen",
+    "St. Louis",
+    "München"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Ljetnih olimpijskih igara 1956.?",
+   "a": "Melbourne",
+   "wrong": [
+    "Antwerpen",
+    "Helsinki",
+    "Seul"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Ljetnih olimpijskih igara 1960.?",
+   "a": "Rim",
+   "wrong": [
+    "Barcelona",
+    "Los Angeles",
+    "München"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Ljetnih olimpijskih igara 1964.?",
+   "a": "Tokio",
+   "wrong": [
+    "Barcelona",
+    "Rio de Janeiro",
+    "Atlanta"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Ljetnih olimpijskih igara 1968.?",
+   "a": "Ciudad de México",
+   "wrong": [
+    "St. Louis",
+    "Melbourne",
+    "Seul"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Ljetnih olimpijskih igara 1972.?",
+   "a": "München",
+   "wrong": [
+    "Tokio",
+    "Berlin",
+    "Atlanta"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Ljetnih olimpijskih igara 1976.?",
+   "a": "Montréal",
+   "wrong": [
+    "St. Louis",
+    "Sydney",
+    "Ciudad de México"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Ljetnih olimpijskih igara 1980.?",
+   "a": "Moskva",
+   "wrong": [
+    "Montréal",
+    "Atlanta",
+    "Seul"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Ljetnih olimpijskih igara 1988.?",
+   "a": "Seul",
+   "wrong": [
+    "Atena",
+    "St. Louis",
+    "Antwerpen"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Ljetnih olimpijskih igara 1992.?",
+   "a": "Barcelona",
+   "wrong": [
+    "Stockholm",
+    "Helsinki",
+    "Rim"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Ljetnih olimpijskih igara 1996.?",
+   "a": "Atlanta",
+   "wrong": [
+    "Tokio",
+    "Seul",
+    "Pariz"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Ljetnih olimpijskih igara 2000.?",
+   "a": "Sydney",
+   "wrong": [
+    "Melbourne",
+    "Pariz",
+    "Seul"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Ljetnih olimpijskih igara 2004.?",
+   "a": "Atena",
+   "wrong": [
+    "Peking",
+    "Moskva",
+    "Melbourne"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Ljetnih olimpijskih igara 2008.?",
+   "a": "Peking",
+   "wrong": [
+    "Helsinki",
+    "Berlin",
+    "Atena"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Ljetnih olimpijskih igara 2012.?",
+   "a": "London",
+   "wrong": [
+    "St. Louis",
+    "Melbourne",
+    "Rio de Janeiro"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Ljetnih olimpijskih igara 2016.?",
+   "a": "Rio de Janeiro",
+   "wrong": [
+    "Peking",
+    "Melbourne",
+    "Pariz"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Ljetnih olimpijskih igara 2024.?",
+   "a": "Pariz",
+   "wrong": [
+    "Los Angeles",
+    "Stockholm",
+    "Atena"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Zimskih olimpijskih igara 1924.?",
+   "a": "Chamonix",
+   "wrong": [
+    "Garmisch-Partenkirchen",
+    "Squaw Valley",
+    "Sapporo"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Zimskih olimpijskih igara 1932.?",
+   "a": "Lake Placid",
+   "wrong": [
+    "Grenoble",
+    "Peking",
+    "Garmisch-Partenkirchen"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Zimskih olimpijskih igara 1936.?",
+   "a": "Garmisch-Partenkirchen",
+   "wrong": [
+    "Soči",
+    "Sapporo",
+    "Calgary"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Zimskih olimpijskih igara 1948.?",
+   "a": "St. Moritz",
+   "wrong": [
+    "Chamonix",
+    "Squaw Valley",
+    "Oslo"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Zimskih olimpijskih igara 1952.?",
+   "a": "Oslo",
+   "wrong": [
+    "Peking",
+    "Pyeongchang",
+    "Soči"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Zimskih olimpijskih igara 1956.?",
+   "a": "Cortina d’Ampezzo",
+   "wrong": [
+    "Torino",
+    "Sarajevo",
+    "Chamonix"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Zimskih olimpijskih igara 1960.?",
+   "a": "Squaw Valley",
+   "wrong": [
+    "Chamonix",
+    "Lillehammer",
+    "Sarajevo"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Zimskih olimpijskih igara 1964.?",
+   "a": "Innsbruck",
+   "wrong": [
+    "Chamonix",
+    "Calgary",
+    "Oslo"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Zimskih olimpijskih igara 1968.?",
+   "a": "Grenoble",
+   "wrong": [
+    "Torino",
+    "Sarajevo",
+    "Oslo"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Zimskih olimpijskih igara 1972.?",
+   "a": "Sapporo",
+   "wrong": [
+    "Pyeongchang",
+    "Peking",
+    "Albertville"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Zimskih olimpijskih igara 1984.?",
+   "a": "Sarajevo",
+   "wrong": [
+    "Sapporo",
+    "Peking",
+    "Grenoble"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Zimskih olimpijskih igara 1988.?",
+   "a": "Calgary",
+   "wrong": [
+    "Vancouver",
+    "Garmisch-Partenkirchen",
+    "Soči"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Zimskih olimpijskih igara 1992.?",
+   "a": "Albertville",
+   "wrong": [
+    "Chamonix",
+    "Lake Placid",
+    "Oslo"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Zimskih olimpijskih igara 1994.?",
+   "a": "Lillehammer",
+   "wrong": [
+    "Garmisch-Partenkirchen",
+    "Lake Placid",
+    "Salt Lake City"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Zimskih olimpijskih igara 1998.?",
+   "a": "Nagano",
+   "wrong": [
+    "Salt Lake City",
+    "Soči",
+    "Chamonix"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Zimskih olimpijskih igara 2002.?",
+   "a": "Salt Lake City",
+   "wrong": [
+    "Grenoble",
+    "Sarajevo",
+    "Pyeongchang"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Zimskih olimpijskih igara 2006.?",
+   "a": "Torino",
+   "wrong": [
+    "Squaw Valley",
+    "Lillehammer",
+    "Garmisch-Partenkirchen"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Zimskih olimpijskih igara 2010.?",
+   "a": "Vancouver",
+   "wrong": [
+    "Salt Lake City",
+    "Squaw Valley",
+    "Lillehammer"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Zimskih olimpijskih igara 2014.?",
+   "a": "Soči",
+   "wrong": [
+    "Salt Lake City",
+    "Peking",
+    "Pyeongchang"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Zimskih olimpijskih igara 2018.?",
+   "a": "Pyeongchang",
+   "wrong": [
+    "Lake Placid",
+    "Garmisch-Partenkirchen",
+    "Chamonix"
+   ]
+  },
+  {
+   "q": "Koji je grad bio domaćin Zimskih olimpijskih igara 2022.?",
+   "a": "Peking",
+   "wrong": [
+    "Grenoble",
+    "Garmisch-Partenkirchen",
+    "Lake Placid"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Svjetsko nogometno prvenstvo 1930.?",
+   "a": "Urugvaj",
+   "wrong": [
+    "Njemačka",
+    "Brazil",
+    "Argentina"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Svjetsko nogometno prvenstvo 1934.?",
+   "a": "Italija",
+   "wrong": [
+    "Francuska",
+    "Njemačka",
+    "Brazil"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Svjetsko nogometno prvenstvo 1938.?",
+   "a": "Italija",
+   "wrong": [
+    "Engleska",
+    "Španjolska",
+    "Argentina"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Svjetsko nogometno prvenstvo 1950.?",
+   "a": "Urugvaj",
+   "wrong": [
+    "Brazil",
+    "Francuska",
+    "Italija"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Svjetsko nogometno prvenstvo 1954.?",
+   "a": "Njemačka",
+   "wrong": [
+    "Engleska",
+    "Italija",
+    "Urugvaj"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Svjetsko nogometno prvenstvo 1958.?",
+   "a": "Brazil",
+   "wrong": [
+    "Francuska",
+    "Engleska",
+    "Njemačka"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Svjetsko nogometno prvenstvo 1962.?",
+   "a": "Brazil",
+   "wrong": [
+    "Njemačka",
+    "Urugvaj",
+    "Argentina"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Svjetsko nogometno prvenstvo 1966.?",
+   "a": "Engleska",
+   "wrong": [
+    "Italija",
+    "Urugvaj",
+    "Njemačka"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Svjetsko nogometno prvenstvo 1970.?",
+   "a": "Brazil",
+   "wrong": [
+    "Italija",
+    "Španjolska",
+    "Urugvaj"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Svjetsko nogometno prvenstvo 1974.?",
+   "a": "Njemačka",
+   "wrong": [
+    "Francuska",
+    "Argentina",
+    "Španjolska"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Svjetsko nogometno prvenstvo 1978.?",
+   "a": "Argentina",
+   "wrong": [
+    "Urugvaj",
+    "Italija",
+    "Brazil"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Svjetsko nogometno prvenstvo 1982.?",
+   "a": "Italija",
+   "wrong": [
+    "Brazil",
+    "Argentina",
+    "Španjolska"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Svjetsko nogometno prvenstvo 1986.?",
+   "a": "Argentina",
+   "wrong": [
+    "Italija",
+    "Engleska",
+    "Brazil"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Svjetsko nogometno prvenstvo 1990.?",
+   "a": "Njemačka",
+   "wrong": [
+    "Engleska",
+    "Italija",
+    "Argentina"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Svjetsko nogometno prvenstvo 1994.?",
+   "a": "Brazil",
+   "wrong": [
+    "Argentina",
+    "Španjolska",
+    "Njemačka"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Svjetsko nogometno prvenstvo 1998.?",
+   "a": "Francuska",
+   "wrong": [
+    "Brazil",
+    "Njemačka",
+    "Argentina"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Svjetsko nogometno prvenstvo 2002.?",
+   "a": "Brazil",
+   "wrong": [
+    "Francuska",
+    "Njemačka",
+    "Argentina"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Svjetsko nogometno prvenstvo 2006.?",
+   "a": "Italija",
+   "wrong": [
+    "Argentina",
+    "Brazil",
+    "Njemačka"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Svjetsko nogometno prvenstvo 2010.?",
+   "a": "Španjolska",
+   "wrong": [
+    "Francuska",
+    "Brazil",
+    "Engleska"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Svjetsko nogometno prvenstvo 2014.?",
+   "a": "Njemačka",
+   "wrong": [
+    "Engleska",
+    "Italija",
+    "Španjolska"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Svjetsko nogometno prvenstvo 2018.?",
+   "a": "Francuska",
+   "wrong": [
+    "Italija",
+    "Argentina",
+    "Urugvaj"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Svjetsko nogometno prvenstvo 2022.?",
+   "a": "Argentina",
+   "wrong": [
+    "Španjolska",
+    "Italija",
+    "Urugvaj"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Svjetsko nogometno prvenstvo 2026.?",
+   "a": "Španjolska",
+   "wrong": [
+    "Francuska",
+    "Urugvaj",
+    "Engleska"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Europsko nogometno prvenstvo 1960.?",
+   "a": "SSSR",
+   "wrong": [
+    "Francuska",
+    "Grčka",
+    "Danska"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Europsko nogometno prvenstvo 1964.?",
+   "a": "Španjolska",
+   "wrong": [
+    "Njemačka",
+    "Nizozemska",
+    "Italija"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Europsko nogometno prvenstvo 1968.?",
+   "a": "Italija",
+   "wrong": [
+    "Grčka",
+    "Danska",
+    "Francuska"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Europsko nogometno prvenstvo 1972.?",
+   "a": "Njemačka",
+   "wrong": [
+    "Španjolska",
+    "Portugal",
+    "Francuska"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Europsko nogometno prvenstvo 1976.?",
+   "a": "Čehoslovačka",
+   "wrong": [
+    "Španjolska",
+    "Danska",
+    "Portugal"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Europsko nogometno prvenstvo 1980.?",
+   "a": "Njemačka",
+   "wrong": [
+    "Španjolska",
+    "Nizozemska",
+    "Portugal"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Europsko nogometno prvenstvo 1984.?",
+   "a": "Francuska",
+   "wrong": [
+    "Grčka",
+    "Njemačka",
+    "Čehoslovačka"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Europsko nogometno prvenstvo 1988.?",
+   "a": "Nizozemska",
+   "wrong": [
+    "Portugal",
+    "Grčka",
+    "Čehoslovačka"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Europsko nogometno prvenstvo 1992.?",
+   "a": "Danska",
+   "wrong": [
+    "Nizozemska",
+    "Portugal",
+    "Čehoslovačka"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Europsko nogometno prvenstvo 1996.?",
+   "a": "Njemačka",
+   "wrong": [
+    "Italija",
+    "Španjolska",
+    "SSSR"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Europsko nogometno prvenstvo 2000.?",
+   "a": "Francuska",
+   "wrong": [
+    "Nizozemska",
+    "SSSR",
+    "Portugal"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Europsko nogometno prvenstvo 2004.?",
+   "a": "Grčka",
+   "wrong": [
+    "Nizozemska",
+    "Španjolska",
+    "Njemačka"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Europsko nogometno prvenstvo 2008.?",
+   "a": "Španjolska",
+   "wrong": [
+    "SSSR",
+    "Njemačka",
+    "Čehoslovačka"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Europsko nogometno prvenstvo 2012.?",
+   "a": "Španjolska",
+   "wrong": [
+    "Danska",
+    "Čehoslovačka",
+    "Portugal"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Europsko nogometno prvenstvo 2016.?",
+   "a": "Portugal",
+   "wrong": [
+    "Nizozemska",
+    "Čehoslovačka",
+    "Grčka"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Europsko nogometno prvenstvo 2021.?",
+   "a": "Italija",
+   "wrong": [
+    "Nizozemska",
+    "Portugal",
+    "Španjolska"
+   ]
+  },
+  {
+   "q": "Koja je reprezentacija osvojila Europsko nogometno prvenstvo 2024.?",
+   "a": "Španjolska",
+   "wrong": [
+    "Njemačka",
+    "Čehoslovačka",
+    "Danska"
+   ]
+  },
+  {
+   "q": "Tko je osvojio olimpijsko zlato u muškom rukometu 1996.?",
+   "a": "Hrvatska",
+   "wrong": [
+    "Švedska",
+    "Rusija",
+    "Francuska"
+   ]
+  },
+  {
+   "q": "Tko je osvojio olimpijsko zlato u muškom rukometu 2000.?",
+   "a": "Rusija",
+   "wrong": [
+    "Francuska",
+    "Njemačka",
+    "Hrvatska"
+   ]
+  },
+  {
+   "q": "Tko je osvojio olimpijsko zlato u muškom rukometu 2004.?",
+   "a": "Hrvatska",
+   "wrong": [
+    "Francuska",
+    "Španjolska",
+    "Švedska"
+   ]
+  },
+  {
+   "q": "Tko je osvojio olimpijsko zlato u muškom rukometu 2008.?",
+   "a": "Francuska",
+   "wrong": [
+    "Njemačka",
+    "Rusija",
+    "Švedska"
+   ]
+  },
+  {
+   "q": "Tko je osvojio olimpijsko zlato u muškom rukometu 2012.?",
+   "a": "Francuska",
+   "wrong": [
+    "Njemačka",
+    "Danska",
+    "Rusija"
+   ]
+  },
+  {
+   "q": "Tko je osvojio olimpijsko zlato u muškom rukometu 2016.?",
+   "a": "Danska",
+   "wrong": [
+    "Španjolska",
+    "Njemačka",
+    "Rusija"
+   ]
+  },
+  {
+   "q": "Tko je osvojio olimpijsko zlato u muškom rukometu 2021.?",
+   "a": "Francuska",
+   "wrong": [
+    "Hrvatska",
+    "Njemačka",
+    "Španjolska"
+   ]
+  },
+  {
+   "q": "Tko je osvojio olimpijsko zlato u muškom rukometu 2024.?",
+   "a": "Danska",
+   "wrong": [
+    "Španjolska",
+    "Rusija",
+    "Švedska"
+   ]
+  },
+  {
+   "q": "Tko je osvojio olimpijsko zlato u muškom vaterpolu 1996.?",
+   "a": "Španjolska",
+   "wrong": [
+    "Srbija",
+    "Grčka",
+    "Hrvatska"
+   ]
+  },
+  {
+   "q": "Tko je osvojio olimpijsko zlato u muškom vaterpolu 2000.?",
+   "a": "Mađarska",
+   "wrong": [
+    "Italija",
+    "Hrvatska",
+    "Španjolska"
+   ]
+  },
+  {
+   "q": "Tko je osvojio olimpijsko zlato u muškom vaterpolu 2004.?",
+   "a": "Mađarska",
+   "wrong": [
+    "Hrvatska",
+    "Španjolska",
+    "Italija"
+   ]
+  },
+  {
+   "q": "Tko je osvojio olimpijsko zlato u muškom vaterpolu 2008.?",
+   "a": "Mađarska",
+   "wrong": [
+    "Grčka",
+    "Italija",
+    "Hrvatska"
+   ]
+  },
+  {
+   "q": "Tko je osvojio olimpijsko zlato u muškom vaterpolu 2012.?",
+   "a": "Hrvatska",
+   "wrong": [
+    "Grčka",
+    "Srbija",
+    "Italija"
+   ]
+  },
+  {
+   "q": "Tko je osvojio olimpijsko zlato u muškom vaterpolu 2016.?",
+   "a": "Srbija",
+   "wrong": [
+    "Mađarska",
+    "Španjolska",
+    "Hrvatska"
+   ]
+  },
+  {
+   "q": "Tko je osvojio olimpijsko zlato u muškom vaterpolu 2021.?",
+   "a": "Srbija",
+   "wrong": [
+    "Hrvatska",
+    "Italija",
+    "Španjolska"
+   ]
+  },
+  {
+   "q": "Tko je osvojio olimpijsko zlato u muškom vaterpolu 2024.?",
+   "a": "Srbija",
+   "wrong": [
+    "Hrvatska",
+    "Grčka",
+    "Mađarska"
+   ]
+  },
+  {
+   "q": "U kojem se sportu koristi izraz „ippon”?",
+   "a": "Judo",
+   "wrong": [
+    "Boks",
+    "Mačevanje",
+    "Hrvanje"
+   ]
+  },
+  {
+   "q": "U kojem se sportu koriste floret, epeja i sablja?",
+   "a": "Mačevanje",
+   "wrong": [
+    "Streličarstvo",
+    "Moderni ples",
+    "Hokej"
+   ]
+  },
+  {
+   "q": "U kojem se sportu natječu kajakaši i kanuisti na umjetnoj brzoj vodi?",
+   "a": "Kanu slalom",
+   "wrong": [
+    "Veslanje",
+    "Jedrenje",
+    "Surfanje"
+   ]
+  },
+  {
+   "q": "Koji se sport igra pernatom lopticom?",
+   "a": "Badminton",
+   "wrong": [
+    "Tenis",
+    "Stolni tenis",
+    "Squash"
+   ]
+  },
+  {
+   "q": "Koji zimski sport spaja skijaško trčanje i streljaštvo?",
+   "a": "Biatlon",
+   "wrong": [
+    "Nordijska kombinacija",
+    "Triatlon",
+    "Skijaški skokovi"
+   ]
+  },
+  {
+   "q": "U kojem sportu igrači metlama čiste led ispred kamena?",
+   "a": "Curling",
+   "wrong": [
+    "Hokej na ledu",
+    "Bob",
+    "Sanjkanje"
+   ]
+  },
+  {
+   "q": "Koji se zimski sport vozi trbuhom na sanjkama, s glavom naprijed?",
+   "a": "Skeleton",
+   "wrong": [
+    "Sanjkanje",
+    "Bob",
+    "Slalom"
+   ]
+  },
+  {
+   "q": "Kako se zove olimpijska disciplina dizanja utega u jednom neprekinutom pokretu?",
+   "a": "Trzaj",
+   "wrong": [
+    "Izbačaj",
+    "Potisak",
+    "Mrtvo dizanje"
+   ]
+  },
+  {
+   "q": "Koji se plivački stil pliva na početku pojedinačne mješovite utrke?",
+   "a": "Delfin",
+   "wrong": [
+    "Leđno",
+    "Prsno",
+    "Kraul"
+   ]
+  },
+  {
+   "q": "Na kojoj gimnastičkoj spravi nastupaju samo žene?",
+   "a": "Greda",
+   "wrong": [
+    "Ruče",
+    "Preča",
+    "Karike"
+   ]
+  },
+  {
+   "q": "Koji je sport prvi put bio olimpijski u Parizu 2024.?",
+   "a": "Breaking",
+   "wrong": [
+    "Surfanje",
+    "Karate",
+    "Skateboarding"
+   ]
+  },
+  {
+   "q": "U kojem se borilačkom sportu boduju udarci nogom u glavu i elektronički prsluk?",
+   "a": "Taekwondo",
+   "wrong": [
+    "Judo",
+    "Hrvanje",
+    "Boks"
+   ]
+  },
+  {
+   "q": "U kojem sportu postoji obrambeni igrač zvan „libero” u drugačijem dresu?",
+   "a": "Odbojka",
+   "wrong": [
+    "Rukomet",
+    "Košarka",
+    "Vaterpolo"
+   ]
+  },
+  {
+   "q": "Kojim se redoslijedom izvode discipline u triatlonu?",
+   "a": "Plivanje, biciklizam, trčanje",
+   "wrong": [
+    "Trčanje, plivanje, biciklizam",
+    "Biciklizam, trčanje, plivanje",
+    "Plivanje, trčanje, biciklizam"
+   ]
+  },
+  {
+   "q": "Tko drži svjetski rekord na 100 m za muškarce?",
+   "a": "Usain Bolt",
+   "wrong": [
+    "Tyson Gay",
+    "Yohan Blake",
+    "Carl Lewis"
+   ]
+  },
+  {
+   "q": "Tko je najtrofejniji olimpijac po broju medalja?",
+   "a": "Michael Phelps",
+   "wrong": [
+    "Larisa Latinjina",
+    "Mark Spitz",
+    "Paavo Nurmi"
+   ]
+  },
+  {
+   "q": "Koji Šveđanin drži svjetski rekord u skoku s motkom?",
+   "a": "Armand Duplantis",
+   "wrong": [
+    "Sergej Bubka",
+    "Renaud Lavillenie",
+    "Sam Kendricks"
+   ]
+  },
+  {
+   "q": "Koja je hrvatska atletičarka dvaput bila olimpijska pobjednica u bacanju diska?",
+   "a": "Sandra Perković",
+   "wrong": [
+    "Blanka Vlašić",
+    "Sara Kolak",
+    "Ivana Španović"
+   ]
+  },
+  {
+   "q": "Koja je Hrvatica osvojila olimpijsko zlato u bacanju koplja 2016.?",
+   "a": "Sara Kolak",
+   "wrong": [
+    "Sandra Perković",
+    "Blanka Vlašić",
+    "Ana Šimić"
+   ]
+  },
+  {
+   "q": "Tko je osvojio olimpijsko zlato u trapu za Hrvatsku 2016.?",
+   "a": "Josip Glasnović",
+   "wrong": [
+    "Giovanni Cernogoraz",
+    "Petar Gorša",
+    "Anton Glasnović"
+   ]
+  },
+  {
+   "q": "Koja je hrvatska taekwondašica osvojila olimpijsko zlato 2021.?",
+   "a": "Matea Jelić",
+   "wrong": [
+    "Lucija Zaninović",
+    "Lena Stojković",
+    "Ana Zaninović"
+   ]
+  },
+  {
+   "q": "Koja je hrvatska taekwondašica osvojila olimpijsko zlato 2024.?",
+   "a": "Lena Stojković",
+   "wrong": [
+    "Matea Jelić",
+    "Kristina Tomić",
+    "Bruna Duvančić"
+   ]
+  },
+  {
+   "q": "Tko je osvojio olimpijsko zlato u judu za Hrvatsku 2024.?",
+   "a": "Barbara Matić",
+   "wrong": [
+    "Lara Cvjetko",
+    "Brigita Matić",
+    "Ana Viktorija Puljiz"
+   ]
+  },
+  {
+   "q": "Koji je skijaš iz Hrvatske osvojio četiri olimpijska srebra?",
+   "a": "Ivica Kostelić",
+   "wrong": [
+    "Filip Zubčić",
+    "Natko Zrnčić-Dim",
+    "Samuel Kolega"
+   ]
+  },
+  {
+   "q": "Koji je košarkaš poznat pod nadimkom „Mozart”?",
+   "a": "Dražen Petrović",
+   "wrong": [
+    "Toni Kukoč",
+    "Dino Rađa",
+    "Krešimir Ćosić"
+   ]
+  },
+  {
+   "q": "Koji je nogometaš osvojio Zlatnu loptu 2018.?",
+   "a": "Luka Modrić",
+   "wrong": [
+    "Cristiano Ronaldo",
+    "Lionel Messi",
+    "Antoine Griezmann"
+   ]
+  }
+ ]
 }

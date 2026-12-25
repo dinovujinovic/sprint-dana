@@ -311,17 +311,16 @@ const SK='sprint-dana:'+KEY;
 
 function seedOf(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const SLOTS=[1,2,2,3,3,4,4,5];
+/* Dnevna rotacija: pitanja se ne ponavljaju dok se ne potroši cijela baza. */
+const DAY=Math.round((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(2026,11,25))/864e5);
+function rotate(list,count,salt){
+  const per=Math.floor(list.length/count),cycle=Math.floor(DAY/per),slot=((DAY%per)+per)%per;
+  const a=list.slice(),r=rng(seedOf(salt+cycle));
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  return a.slice(slot*count,slot*count+count);
+}
 function dailyQuestions(){
-  if(SCHEDULE[KEY])return SCHEDULE[KEY];
-  const r=rng(seedOf(KEY)),used=new Set(),picked=[];let lastSport='',lastTopic='';
-  return SLOTS.map(d=>{
-    let pool=UNIQUE_ALL.filter((q,i)=>!used.has(i)&&q.d===d);
-    let varied=pool.filter(q=>q.sport!==lastSport&&q.topic!==lastTopic);
-    if(!varied.length)varied=pool.filter(q=>q.sport!==lastSport);
-    if(varied.length)pool=varied;
-    if(!pool.length)pool=UNIQUE_ALL.filter((q,i)=>!used.has(i));
-    const q=pool[Math.floor(r()*pool.length)];used.add(UNIQUE_ALL.indexOf(q));lastSport=q.sport||'';lastTopic=q.topic||'';return q});
+  return SCHEDULE[KEY]||rotate(UNIQUE_ALL,8,'dan').sort((x,y)=>x.d-y.d);
 }
 let Q=dailyQuestions(),N=Q.length,TRACK=N*100;
 
@@ -563,7 +562,8 @@ function setMeter(){
 }
 
 const UNITS={mm:'milimetrima',cm:'centimetrima',m:'metrima',km:'kilometrima',g:'gramima',kg:'kilogramima',s:'sekundama',min:'minutama',h:'satima','km/h':'kilometrima na sat','m/s':'metrima u sekundi'};
-const unitHint=q=>UNITS[q.unit]?' <span class="mute">(odgovor u '+UNITS[q.unit]+')</span>':'';
+const hintText=q=>UNITS[q.unit]?'odgovor u '+UNITS[q.unit]:q.year?'odgovor je godina':q.unit==='pr. Kr.'?'odgovor je godina prije Krista':q.unit==='poen'?'odgovor je broj poena':q.unit==='runde'?'odgovor je broj rundi':q.unit==='waza-ari'?'odgovor je broj waza-arija':q.unit?'odgovor je broj '+q.unit:'';
+const unitHint=q=>hintText(q)?' <span class="mute">('+hintText(q)+')</span>':'';
 function renderAsk(){
   const q=Q[st.res.length];
   $('card').innerHTML='<div class="qh"><p class="mute">Pitanje '+(st.res.length+1)+' od '+N+'</p><span class="mute" role="img" aria-label="Težina '+(q.d||3)+' od 5">'+'●'.repeat(q.d||3)+'○'.repeat(5-(q.d||3))+'</span></div><div class="tm" id="tbox"><div class="tb"><i id="tbar"></i></div><b id="tsec">30</b></div><h2>'+q.q+unitHint(q)+'</h2>'
@@ -830,62 +830,11 @@ function acctToIntro(){$('intro').appendChild($('acct'));$('intro').classList.ad
 function acctToMain(){const m=document.querySelector('main.wrap');m.insertBefore($('acct'),m.children[1]||null);$('intro').classList.remove('fa')}
 $('ipbtn').onclick=()=>{if(!$('acct').hidden){$('acct').hidden=true;acctToMain();return}acctToIntro();renderAcct();if(ACC.ok){ACC.me.days=allDays();savePlayer()}};
 $('mbtn').onclick=showMenu;
-/* ===== MINI IGRA: BACANJE KUGLE (4 rekorda, pogodi sportaša; točan odgovor je valjano bacanje) ===== */
-const REC=[
-['Utrka na 100 m, muškarci: 9,58 s (2009.)','Usain Bolt',['Tyson Gay','Carl Lewis','Justin Gatlin']],
-['Utrka na 100 m, žene: 10,49 s (1988.)','Florence Griffith Joyner',['Marion Jones','Evelyn Ashford','Merlene Ottey']],
-['Skok udalj, muškarci: 8,95 m (1991.)','Mike Powell',['Bob Beamon','Carl Lewis','Ivan Pedroso']],
-['Skok uvis, muškarci: 2,45 m (1993.)','Javier Sotomayor',['Patrik Sjöberg','Dick Fosbury','Charles Austin']],
-['Bacanje kugle, muškarci: 23,56 m (2023.)','Ryan Crouser',['Randy Barnes','Tomas Walsh','Joe Kovacs']],
-['Bacanje kugle, žene: 22,63 m (1987.)','Natalya Lisovskaya',['Valerie Adams','Ilona Slupianek','Nadzeya Ostapchuk']],
-['Bacanje diska, žene: 76,80 m (1988.)','Gabriele Reinsch',['Sandra Perković','Martina Hellmann','Ilke Wyludda']],
-['Bacanje kladiva, muškarci: 86,74 m (1986.)','Yuriy Sedykh',['Ivan Tsikhan','Koji Murofushi','Primož Kozmus']],
-['Bacanje kladiva, žene: 82,98 m (2016.)','Anita Włodarczyk',['Betty Heidler','Tatyana Lysenko','Kamila Skolimowska']],
-['Bacanje koplja, muškarci: 98,48 m (1996.)','Jan Železný',['Aki Parviainen','Andreas Thorkildsen','Johannes Vetter']],
-['Bacanje koplja, žene: 72,28 m (2008.)','Barbora Špotáková',['Christina Obergföll','Maria Abakumova','Sunette Viljoen']],
-['Troskok, muškarci: 18,29 m (1995.)','Jonathan Edwards',['Willie Banks','Kenny Harrison','Christian Taylor']],
-['Utrka na 800 m, muškarci: 1:40,91 (2012.)','David Rudisha',['Wilson Kipketer','Sebastian Coe','Mohammed Aman']],
-['Utrka na 1500 m, muškarci: 3:26,00 (1998.)','Hicham El Guerrouj',['Noureddine Morceli','Steve Cram','Jakob Ingebrigtsen']],
-['Deseteroboj: 9126 bodova (2018.)','Kevin Mayer',['Ashton Eaton','Roman Šebrle','Damian Warner']],
-['Sedmeroboj: 7291 bod (1988.)','Jackie Joyner-Kersee',['Carolina Klüft','Nafissatou Thiam','Jessica Ennis-Hill']],
-['Najviše poena u jednoj NBA utakmici: 100 (1962.)','Wilt Chamberlain',['Kobe Bryant','Michael Jordan','Bill Russell']],
-['Najviše golova na jednom Svjetskom prvenstvu: 13 (1958.)','Just Fontaine',['Gerd Müller','Davor Šuker','Ronaldo']],
-['Najviše olimpijskih medalja ikad: 28','Michael Phelps',['Larisa Latinjina','Mark Spitz','Ian Thorpe']],
-['Svjetski rekord na 400 m, muškarci: 43,03 s (2016.)','Wayde van Niekerk',['Michael Johnson','Jeremy Wariner','Kirani James']],
-['Svjetski rekord na 800 m, žene: 1:53,28 (1983.)','Jarmila Kratochvílová',['Caster Semenya','Maria Mutola','Pamela Jelimo']],
-['Svjetski rekord u skoku s motkom, muškarci: 6,26 m (2024.)','Armand Duplantis',['Sergej Bubka','Renaud Lavillenie','Sam Kendricks']],
-['Svjetski rekord u maratonu, muškarci: 2:00:35 (2023.)','Kelvin Kiptum',['Eliud Kipchoge','Kenenisa Bekele','Wilson Kipsang']],
-['Svjetski rekord u maratonu, žene: 2:11:53 (2023.)','Tigst Assefa',['Brigid Kosgei','Paula Radcliffe','Peres Jepchirchir']],
-['Najviše Grand Slam naslova u muškom singlu do 2024.: 24','Novak Đoković',['Rafael Nadal','Roger Federer','Pete Sampras']],
-['Najviše Grand Slam naslova u ženskom singlu u Open eri: 23','Serena Williams',['Steffi Graf','Martina Navratilova','Chris Evert']],
-['Najviše golova u povijesti Svjetskih prvenstava: 16','Miroslav Klose',['Ronaldo Nazário','Gerd Müller','Lionel Messi']],
-['Najviše golova u jednoj sezoni Premier lige (38 utakmica): 36','Erling Haaland',['Mohamed Salah','Harry Kane','Alan Shearer']],
-['Najviše golova u jednoj NBA utakmici: 100','Wilt Chamberlain',['Kobe Bryant','Michael Jordan','LeBron James']],
-['Najviše uzastopnih pobjeda u Formuli 1 u jednoj sezoni: 10','Max Verstappen',['Sebastian Vettel','Michael Schumacher','Lewis Hamilton']],
-['Najviše naslova svjetskog prvaka Formule 1: 7','Michael Schumacher',['Ayrton Senna','Alain Prost','Fernando Alonso']],
-['Najviše olimpijskih zlata u alpskom skijanju: 3','Janica Kostelić',['Mikaela Shiffrin','Anja Pärson','Lindsey Vonn']],
-['Najviše olimpijskih medalja u gimnastici: 18','Larisa Latinjina',['Simone Biles','Nadia Comăneci','Boris Šahlin']],
-['Najviše pobjeda na Tour de Franceu: 5','Eddy Merckx',['Bernard Hinault','Miguel Indurain','Chris Froome']],
-['Svjetski rekord u bacanju diska, muškarci: 74,35 m (1986.)','Jürgen Schult',['Virgilijus Alekna','Gerd Kanter','Daniel Ståhl']],
-['Svjetski rekord u bacanju koplja, žene: 72,28 m (2008.)','Barbora Špotáková',['Maria Abakumova','Christina Obergföll','Osleidys Menéndez']],
-['Svjetski rekord u bacanju kladiva, žene: 82,98 m (2016.)','Anita Włodarczyk',['Betty Heidler','Yipsi Moreno','Gulfiya Khanafeyeva']],
-['Svjetski rekord u bacanju kugle, muškarci: 23,56 m (2023.)','Ryan Crouser',['Randy Barnes','Joe Kovacs','Tomas Walsh']],
-['Najviše olimpijskih medalja u judu: 5 zlatnih medalja','Teddy Riner',['Tadahiro Nomura','Shohei Ono','David Douillet']],
-['Prvi hrvatski boksački olimpijski pobjednik: 1972.','Mate Parlov',['Željko Mavrović','Filip Hrgović','Stipe Drviš']],
-['Najviše pobjeda u profesionalnom boksu bez poraza (49-0):','Rocky Marciano',['Muhammad Ali','Joe Frazier','Mike Tyson']],
-['Najviše olimpijskih zlatnih medalja u plivanju: 23','Michael Phelps',['Mark Spitz','Caeleb Dressel','Ian Thorpe']],
-['Najviše NBA MVP nagrada u regularnoj sezoni: 6','Kareem Abdul-Jabbar',['Michael Jordan','LeBron James','Bill Russell']],
-['Najviše naslova NBA prvaka kao igrač: 11','Bill Russell',['Michael Jordan','Kareem Abdul-Jabbar','Kobe Bryant']],
-['Najviše naslova Wimbledona u muškom singlu: 8','Roger Federer',['Novak Đoković','Pete Sampras','Rafael Nadal']],
-['Najviše naslova Wimbledona u ženskom singlu: 9','Martina Navratilova',['Serena Williams','Steffi Graf','Billie Jean King']],
-['Najduži meč u povijesti Wimbledona trajao je 11 sati i 5 minuta','John Isner i Nicolas Mahut',['Roger Federer i Rafael Nadal','Novak Đoković i Andy Murray','Andy Roddick i Lleyton Hewitt']],
-['Prvi čovjek koji je istrčao milju ispod četiri minute: 1954.','Roger Bannister',['Sebastian Coe','Steve Ovett','Hicham El Guerrouj']],
-['Prva savršena olimpijska desetka u gimnastici: 1976.','Nadia Comăneci',['Olga Korbut','Simone Biles','Larisa Latinjina']]];
+/* ===== MINI IGRA: BACANJE KUGLE (4 dnevna pitanja iz baze; točan odgovor je valjano bacanje) ===== */
 const SG={q:[],i:0,res:[],busy:false,tk:0,seconds:20,startedAt:0,clock:0},SGX=84,SGK=13.5,shuf=a=>a.slice().sort(()=>Math.random()-.5),cm=v=>String(v).replace('.',',');
 function startShot(){
   MODE='shot';TON=false;clearInterval(tmr);clearInterval(SG.clock);RP=null;if(raf){cancelAnimationFrame(raf);raf=0}
-  const seen=new Set(),pick=[];shuf(REC).forEach(r=>{if(pick.length<4&&!seen.has(r[1])){seen.add(r[1]);pick.push(r)}});
-  SG.q=pick.map(r=>({t:r[0],a:r[1],o:shuf([r[1]].concat(r[2]))}));SG.i=0;SG.res=[];SG.total=0;SG.busy=false;SG.tk++;
+  SG.q=rotate(SPORTS_DATABASE.mini,4,'mini').map(r=>({t:r.q,a:r.a,o:shuf([r.a].concat(r.wrong))}));SG.i=0;SG.res=[];SG.total=0;SG.busy=false;SG.tk++;
   $('gtitle').textContent='Bacanje kugle';$('date').textContent='4 pitanja: točan odgovor unutar 4 sekunde nosi 7 m, a nakon toga se postupno smanjuje';
   $('mini').style.display='none';document.querySelector('.meter').style.display='none';
   $('pips').innerHTML='<i class="pip"></i>'.repeat(4);$('pips').style.gap='';
@@ -895,7 +844,7 @@ function shotPips(){document.querySelectorAll('.pip').forEach((p,i)=>{const r=SG
 function shotAsk(){
   clearInterval(SG.clock);SG.seconds=20;SG.startedAt=performance.now();
   const q=SG.q[SG.i];
-  $('card').innerHTML='<p class="mute">Pitanje '+(SG.i+1)+' od 4, daljina kugle: '+cm(SG.total)+' m</p><div class="tm" id="shot-timer"><div class="tb"><i id="shot-timebar"></i></div><b id="shot-clock">20 s</b></div><h2>Tko je postigao ovaj rekord?</h2><p class="rec">'+esc(q.t)+'</p>'+q.o.map((o,k)=>'<button class="btn opt" data-k="'+k+'">'+esc(o)+'</button>').join('');
+  $('card').innerHTML='<p class="mute">Pitanje '+(SG.i+1)+' od 4, daljina kugle: '+cm(SG.total)+' m</p><div class="tm" id="shot-timer"><div class="tb"><i id="shot-timebar"></i></div><b id="shot-clock">20 s</b></div><h2>'+esc(q.t)+'</h2>'+q.o.map((o,k)=>'<button class="btn opt" data-k="'+k+'">'+esc(o)+'</button>').join('');
   document.querySelectorAll('#card .opt').forEach(b=>{b.onclick=()=>shotPick(+b.dataset.k,b)});
   shotPips();shotScene(null,'Daljina: '+cm(SG.total)+' m');
   SG.clock=setInterval(()=>{SG.seconds=Math.max(0,Math.ceil(20-(performance.now()-SG.startedAt)/1000));const c=$('shot-clock'),bar=$('shot-timebar'),wrap=$('shot-timer');if(c)c.textContent=SG.seconds+' s';if(bar)bar.style.width=(SG.seconds/20*100)+'%';if(wrap)wrap.classList.toggle('low',SG.seconds<=5);if(SG.seconds===0)shotPick(-1,null,true)},100);
