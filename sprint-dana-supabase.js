@@ -60,6 +60,7 @@
       <div id="sd-account-box">
         <button id="sd-close" type="button">✕</button>
         <h2>SPRINT DANA</h2>
+        <button class="sd-secondary" id="sd-stats" type="button">📊 Moja statistika</button>
         <div id="sd-content"></div>
         <div id="sd-message"></div>
       </div>
@@ -95,6 +96,60 @@
       '"':"&quot;", "'":"&#039;"
     })[c]);
   }
+
+  const miniSynced = new Set();
+  async function syncMini() {
+    if (!currentUser) return;
+    const rows = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key.startsWith("sprint-mini:") || miniSynced.has(currentUser.id + key)) continue;
+      try {
+        const v = JSON.parse(localStorage.getItem(key));
+        rows.push({ key, data: { user_id: currentUser.id, game_date: key.slice(12),
+          correct: v.ok, total: v.n, meters: v.m } });
+      } catch {}
+    }
+    if (!rows.length) return;
+    // Vrijedi prvi pokušaj dana: postojeći zapis se ne prepisuje.
+    const { error } = await db.from("mini_results").upsert(rows.map(r => r.data),
+      { onConflict: "user_id,game_date", ignoreDuplicates: true });
+    if (error) return console.error("Mini igra nije spremljena:", error.message);
+    rows.forEach(r => miniSynced.add(currentUser.id + r.key));
+  }
+
+  async function showStats() {
+    say("Učitavanje statistike...");
+    const days = {}, mini = {};
+    let miniError = false;
+    if (currentUser) {
+      await syncDailyResult();
+      await syncMini();
+      const res = await db.from("mini_results")
+        .select("game_date,correct,total,meters")
+        .eq("user_id", currentUser.id);
+      miniError = !!res.error;
+      (res.data || []).forEach(r => {
+        mini[r.game_date] = { ok: r.correct, n: r.total, m: Number(r.meters) };
+      });
+      const { data, error } = await db.from("daily_results")
+        .select("game_date,answers")
+        .eq("user_id", currentUser.id);
+      if (error) console.error("Statistika:", error.message);
+      (data || []).forEach(row => {
+        if (Array.isArray(row.answers)) days[row.game_date] = { r: row.answers.map(a => Number(a.m) || 0) };
+      });
+    }
+    content.innerHTML = window.sprintStats(days, mini) +
+      '<p class="sd-muted">' + (!currentUser ? "Prijavi se kako bi se statistika spremala na profil." :
+        miniError ? "Statistika mini igre trenutačno se ne može učitati s računa." :
+        "Statistika je spremljena na tvom profilu. Kod mini igre broji se prvi pokušaj dana.") + '</p>' +
+      '<button class="sd-primary" id="sd-back">← Natrag na profil</button>';
+    document.getElementById("sd-back").onclick = () => { say(""); render(); };
+    say("");
+  }
+
+  document.getElementById("sd-stats").onclick = showStats;
 
   function renderLogin() {
     content.innerHTML = `
@@ -489,7 +544,7 @@
 
   // Sinkronizacija rezultata dnevnog izazova
   setInterval(() => {
-    if (currentUser) syncDailyResult();
+    if (currentUser) { syncDailyResult(); syncMini(); }
   }, 2000);
 
   // Javni API koji index.html koristi za crtanje Gaussove krivulje.

@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#e6ecf2;--card:#fff;--ink:#0f1b33;--mute:#56637c;--line:#cfd8e3;--track:#3a56d4;--grass:#5aa65a;--btn:#0f1b33;--btnink:#fff;
---t0:#8d96a8;--t10:#d9732b;--t30:#e0a526;--t50:#9cc43a;--t80:#4caf55;--t100:#1f9d4f;
+--t0:#8d96a8;--t10:#e8703a;--t30:#e8533f;--t50:#5fd38a;--t80:#4fb7e8;--t100:#ffc93c;
 color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1424;--card:#16213a;--ink:#eef2fa;--mute:#9aa6bd;--line:#2a3856;--track:#4a68ea;--grass:#2f6b3a;--btn:#eef2fa;--btnink:#0c1424;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0c1424;--card:#16213a;--ink:#eef2fa;--mute:#9aa6bd;--line:#2a3856;--track:#4a68ea;--grass:#2f6b3a;--btn:#eef2fa;--btnink:#0c1424;color-scheme:dark}
@@ -75,7 +75,7 @@ input:focus,textarea:focus,button:focus-visible,summary:focus-visible{outline:3p
 .ghost{margin-top:14px;background:none;border:0;color:var(--mute);font:14px system-ui,sans-serif;text-decoration:underline;cursor:pointer;padding:4px 0}
 .err{min-height:20px;margin:8px 0 0;color:#c0392b;font-size:14px}
 .badge{display:inline-block;background:var(--c);color:#fff;font-size:26px;line-height:1;padding:6px 12px;border-radius:6px}
-.t10.badge,.t30.badge,.t50.badge{color:#10151f}
+.badge.badge{color:#10151f}
 dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 14px}
 dt{color:var(--mute)}dd{margin:0;font-weight:600}
 .info{margin:0 0 18px;padding-left:12px;border-left:3px solid var(--track)}
@@ -331,11 +331,15 @@ function dist2(a,b){const m=[...Array(a.length+1)].map((_,i)=>[i]);for(let j=1;j
     if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])m[i][j]=Math.min(m[i][j],m[i-2][j-2]+1)}
   return m[a.length][b.length]}
 const matches=(q,g)=>(q.accept||[q.a]).some(x=>{const a=norm(x),b=norm(g);return dist2(a,b)<=(a.length>8?2:a.length>3?1:0)});
-function score(q,g){if(q.type==='text')return matches(q,g)?100:0;const e=Math.abs(g-q.a)/(q.scale||q.a);for(const t of TIERS)if(e<=t.max)return t.m;return 0}
+/* Godine: dopušteno odstupanje u godinama za svaku razinu. */
+const YEARS={100:0,80:2,50:5,30:10,10:20};
+const isYear=q=>!!q.year||q.unit==='pr. Kr.';
+const isInt=q=>isYear(q)||(Number.isInteger(q.a)&&!UNITS[q.unit]);
+function score(q,g){if(q.type==='text')return matches(q,g)?100:0;if(isYear(q)){const y=Math.abs(g-q.a),t=TIERS.find(t=>y<=YEARS[t.m]);return t?t.m:0}const e=Math.abs(g-q.a)/(q.scale||q.a);for(const t of TIERS)if(e<=t.max)return t.m;return 0}
 function parse(s){s=s.trim().replace(/\s/g,'').replace(/\.$/,'');if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,'');s=s.replace(',','.');return /^-?\d+(\.\d+)?$/.test(s)?parseFloat(s):NaN}
 const fmt=(n,q)=>q.year?Math.round(n)+'.':n.toLocaleString('hr-HR',{maximumFractionDigits:2});
 const MSG={100:'Pogodak u metu!',80:'Gotovo savršeno!',50:'Vrlo blizu!',30:'Solidno, ali može bolje.',10:'Daleko, ali ipak koračić naprijed.',0:'Promašaj, ostaješ na mjestu.'};
-const EMO={0:'⬜',10:'🟥',30:'🟧',50:'🟨',80:'🟩',100:'🟦'};
+const EMO={0:'⬜',10:'🟧',30:'🟥',50:'🟩',80:'🟦',100:'🟨'};
 function comparisonScores(){
   /* uspoređuju se samo članovi grupe; bez njih igrač je sam i dobiva zlato */
   const group=RIV.filter(r=>Array.isArray(r.answers)&&r.answers.length).map(r=>r.answers.reduce((sum,a)=>sum+(Number(a?.m)||0),0));
@@ -358,7 +362,7 @@ $('of').textContent=' / '+TRACK+' m';
 $('date').textContent=now.toLocaleDateString('hr-HR',{weekday:'long',day:'numeric',month:'long'});
 function initPips(){$('pips').innerHTML='<i class="pip"></i>'.repeat(N);$('pips').style.gap=N>20?'1px':''}
 initPips();
-function initLegend(){$('legend').innerHTML=TIERS.map(t=>'<li>Odstupanje do '+Math.round(t.max*100)+' % od točnog odgovora: +'+t.m+' m</li>').join('')+'<li>Veće odstupanje: ostaješ na mjestu (0 m)</li><li>Medalje se dodjeljuju prema poretku u grupi: 1. zlato, 2. srebro, 3. bronca, 4. mjesto i niže bez medalje. Ako si sam/a (bez grupe ili drugih rezultata), dobivaš zlato.</li>'}
+function initLegend(){$('legend').innerHTML='<li>Za godine: točna godina +100 m, ±2 god. +80 m, ±5 +50 m, ±10 +30 m, ±20 +10 m. Ostalo se boduje po postotku:</li>'+TIERS.map(t=>'<li>Odstupanje do '+Math.round(t.max*100)+' % od točnog odgovora: +'+t.m+' m</li>').join('')+'<li>Veće odstupanje: ostaješ na mjestu (0 m)</li><li>Medalje se dodjeljuju prema poretku u grupi: 1. zlato, 2. srebro, 3. bronca, 4. mjesto i niže bez medalje. Ako si sam/a (bez grupe ili drugih rezultata), dobivaš zlato.</li>'}
 initLegend();
 
 /* ===== SCENA: staza u stilu 64/128-bitnih igara, pogled sa strane, kamera prati trkača ===== */
@@ -567,7 +571,7 @@ const unitHint=q=>hintText(q)?' <span class="mute">('+hintText(q)+')</span>':'';
 function renderAsk(){
   const q=Q[st.res.length];
   $('card').innerHTML='<div class="qh"><p class="mute">Pitanje '+(st.res.length+1)+' od '+N+'</p><span class="mute" role="img" aria-label="Težina '+(q.d||3)+' od 5">'+'●'.repeat(q.d||3)+'○'.repeat(5-(q.d||3))+'</span></div><div class="tm" id="tbox"><div class="tb"><i id="tbar"></i></div><b id="tsec">30</b></div><h2>'+q.q+unitHint(q)+'</h2>'
-   +'<div class="row"><input id="g" type="text" inputmode="'+(q.type==='text'?'text':'decimal')+'" autocomplete="off" enterkeyhint="done" placeholder="'+(q.year?'Upiši godinu':q.type==='text'?'Upiši ime i/ili prezime':'Tvoj odgovor')+'" aria-label="Tvoj odgovor">'+(q.unit?'<span class="unit">'+q.unit+'</span>':'')+'</div>'
+   +'<div class="row"><input id="g" type="text" inputmode="'+(q.type==='text'?'text':isInt(q)?'numeric':'decimal')+'" autocomplete="off" enterkeyhint="done" placeholder="'+(q.year?'Upiši godinu':q.type==='text'?'Upiši ime i/ili prezime':'Tvoj odgovor')+'" aria-label="Tvoj odgovor">'+(q.unit?'<span class="unit">'+q.unit+'</span>':'')+'</div>'
    +'<button class="btn" id="ok">Potvrdi odgovor</button><p class="err" id="err" role="alert"></p>';
   $('ok').onclick=()=>submit();
   $('g').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();submit()}};
@@ -586,13 +590,14 @@ function submit(timeout){
   if(lock)return;
   const el=$('g'),tq=Q[st.res.length].type==='text';let g=el?(tq?(el.value.trim()||NaN):parse(el.value)):NaN;
   if(typeof g!=='string'&&isNaN(g)){if(!timeout){$('err').textContent=tq?'Upiši svoj odgovor.':'Upiši broj, na primjer 42195 ili 9,58.';return}g=null}
+  if(typeof g==='number'&&isInt(Q[st.res.length])&&!Number.isInteger(g)){if(!timeout){$('err').textContent='Upiši cijeli broj.';return}g=Math.round(g)}
   lock=1;clearInterval(tmr);
   const q=Q[st.res.length],m=g==null?0:score(q,g);
   let typed;if(tq&&g!==null){if(m){if(norm(g)!==norm(q.a)&&!q.accept.some(x=>norm(x)===norm(g)))typed=g;g=q.a}}
   st.res.push({g,m,typed});save();if(st.res.length>=N&&MODE==='daily')syncDay();setMeter();moveRunner(dist(),m);moveRivals(st.res.length);renderFeedback(q,g,m);
 }
 /* Krivulja koristi isključivo stvarne odgovore članova grupe. Bez stvarnih podataka ne prikazujemo izmišljenu raspodjelu. */
-const acc=(q,v)=>Math.max(0,1-Math.abs(v-q.a)/(q.scale||q.a)/.4)*100;
+const acc=(q,v)=>Math.max(0,1-Math.abs(v-q.a)/(isYear(q)?25:(q.scale||q.a)*.4))*100;
 /* ===== PIKSEL KRIVULJA, TENISICE I DNEVNIK UTRKE ===== */
 const PF='font-family:VT323,monospace;';
 const ptx=(x,y,t,c,z,a)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+(a||'middle')+'" style="'+PF+'font-size:'+(z||12)+'px;fill:'+(c||'var(--mute)')+'">'+t+'</text>';
@@ -645,7 +650,7 @@ function table(q,m){
   if(q.type==='text')return '<p class="mute">Točan odgovor nosi +100 m, netočan 0 m.</p>';
   const s=q.scale||q.a,f=v=>fmt(v,q);
   return '<table class="rng"><caption>Odgovori koji nose barem toliko metara</caption>'+TIERS.slice().reverse().map(t=>{
-    let lo=Math.max(0,q.a-t.max*s),hi=q.a+t.max*s;if(q.year){lo=Math.ceil(lo-1e-9);hi=Math.floor(hi+1e-9)}
+    const d=isYear(q)?YEARS[t.m]:t.max*s;let lo=Math.max(0,q.a-d),hi=q.a+d;if(isInt(q)){lo=Math.ceil(lo-1e-9);hi=Math.floor(hi+1e-9)}
     return '<tr class="t'+t.m+(m===t.m?' hit':'')+'"><td>+'+t.m+' m</td><td>'+(f(lo)===f(hi)?f(lo):f(lo)+' do '+f(hi))+' '+q.unit+'</td></tr>'}).join('')+'</table>';
 }
 function renderFeedback(q,g,m){
@@ -670,7 +675,7 @@ function totalChart(d,o){
 }
 /* po jedan primjer odgovora za svaki razred metara (na strani na kojoj je igrač pogriješio); vraća samo razrede koji su za to pitanje mogući */
 function examples(q,g){
-  const s=q.scale||q.a,step=Number.isInteger(q.a)?1:.01,dir=g>=q.a?1:-1,by={};
+  const s=q.scale||q.a,step=isInt(q)?1:.01,dir=g>=q.a?1:-1,by={};
   for(let k=0;k*step<=s*.6;k++){const v=+(q.a+dir*k*step).toFixed(2);if(v<0)break;const m=score(q,v);(by[m]=by[m]||[]).push(v)}
   return m=>{const a=by[m];return a&&a[a.length>>1]};
 }
@@ -712,6 +717,18 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),okAv=a=>/
 const last7=Array.from({length:7},(_,i)=>{const d=new Date(now);d.setDate(now.getDate()-i);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())});
 function localDays(){const d={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('sprint-dana:')){const v=JSON.parse(localStorage.getItem(k));if(v&&v.res&&v.res.length)d[k.slice(12)]={r:v.res.map(x=>x.m),t:v.res.reduce((a,x)=>a+x.m,0)}}}}catch(e){}return d}
 const allDays=()=>Object.assign({},ACC.me.days,localDays());
+/* Stranica statistike (prikazuje se unutar profila). extra = dani spremljeni na računu. */
+window.sprintStats=(extra,miniExtra)=>{
+  const days=Object.values(Object.assign({},extra,localDays())),all=days.flatMap(d=>d.r),byDate={};
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('sprint-mini:'))byDate[k.slice(12)]=JSON.parse(localStorage.getItem(k))}}catch(e){}
+  const mini=Object.values(Object.assign(byDate,miniExtra));
+  const sum=a=>a.reduce((x,y)=>x+y,0),row=(a,b)=>'<tr><td>'+a+'</td><td style="text-align:right"><b>'+b+'</b></td></tr>';
+  const tbl=r=>'<table style="width:100%;border-spacing:0 6px">'+r+'</table>';
+  const hit=sum(mini.map(x=>x.ok)),n=sum(mini.map(x=>x.n));
+  return '<h3>Dnevna utrka</h3>'+tbl(row('Odigranih dana',days.length)+row('Odgovorenih pitanja',all.length)+row('Ukupno metara',sum(all)+' m')+row('Najbolji dan',Math.max(0,...days.map(d=>sum(d.r)))+' m')+row('Prosjek po danu',(days.length?Math.round(sum(all)/days.length):0)+' m'))
+   +'<h3>Odgovori po metrima</h3>'+tbl([100,80,50,30,10,0].map(m=>{const c=all.filter(v=>v===m).length;return row(shoeSvg(m,40)+' <span style="color:var(--t'+m+')">■</span> '+m+' m',c+' ('+(all.length?Math.round(c/all.length*100):0)+' %)')}).join(''))
+   +'<h3>Mini igra: bacanje kugle</h3>'+tbl(row('Odigranih dana',mini.length)+row('Pogođeni rekorderi i odgovori',hit+' od '+n)+row('Uspješnost',(n?Math.round(hit/n*100):0)+' %')+row('Savršene igre (4/4)',mini.filter(x=>x.ok===4).length)+row('Najdalji hitac',String(Math.max(0,...mini.map(x=>x.m))).replace('.',',')+' m'));
+};
 async function initAccount(){
   if(typeof claude==='undefined')return;
   try{
@@ -905,6 +922,7 @@ function shotThrow(){
 function shotDone(){
   clearInterval(SG.clock);
   const m=SG.total,ok=SG.res.filter(r=>r.ok).length;
+  try{const k='sprint-mini:'+KEY;if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify({ok,n:SG.res.length,m}))}catch(e){}
   $('card').innerHTML=(m>23.56?'<p class="rec" role="status">🏆 Oboren je svjetski rekord!</p>':'')+'<p class="mute">Mini igra je završena</p><h2>'+(m?'Kugla je doletjela do '+cm(m)+' m':'Prekršaj: kugla nije doletjela daleko')+'</h2><p class="mute">'+ok+' od 4 točna odgovora. Točan odgovor unutar 4 sekunde nosi 7 m, a nakon toga se postupno smanjuje. Vrijeme za odgovor je 20 sekundi.</p><ol class="rev">'
    +SG.q.map((q,i)=>{const r=SG.res[i];return '<li><div class="rq">'+(i+1)+'. '+esc(q.t)+'</div><div>Tvoj odgovor: <b>'+esc(r.pick)+'</b> '+(r.ok?'(+'+cm(r.meters)+' m; '+String(r.elapsed).replace('.',',')+' s)':'(0 m), točno: '+esc(q.a))+'</div></li>'}).join('')
    +'</ol><button class="btn" id="sagain" style="margin-top:14px">Igraj ponovno</button><button class="ghost" id="sreplay">Ponovi animaciju bacanja</button><button class="ghost" id="smenu">Izbornik</button>';
