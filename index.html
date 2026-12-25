@@ -248,7 +248,7 @@ input,textarea{font-weight:400;font-size:28px;background:#0d0b2b;border-color:va
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./sprint-dana-supabase.js"></script>
+<script src="./sprint-dana-supabase.js?v=3"></script>
 <script>
 (async function(){
   let SPORTS_DATABASE;
@@ -571,7 +571,7 @@ const unitHint=q=>hintText(q)?' <span class="mute">('+hintText(q)+')</span>':'';
 function renderAsk(){
   const q=Q[st.res.length];
   $('card').innerHTML='<div class="qh"><p class="mute">Pitanje '+(st.res.length+1)+' od '+N+'</p><span class="mute" role="img" aria-label="Težina '+(q.d||3)+' od 5">'+'●'.repeat(q.d||3)+'○'.repeat(5-(q.d||3))+'</span></div><div class="tm" id="tbox"><div class="tb"><i id="tbar"></i></div><b id="tsec">30</b></div><h2>'+q.q+unitHint(q)+'</h2>'
-   +'<div class="row"><input id="g" type="text" inputmode="'+(q.type==='text'?'text':isInt(q)?'numeric':'decimal')+'" autocomplete="off" enterkeyhint="done" placeholder="'+(q.year?'Upiši godinu':q.type==='text'?'Upiši ime i/ili prezime':'Tvoj odgovor')+'" aria-label="Tvoj odgovor">'+(q.unit?'<span class="unit">'+q.unit+'</span>':'')+'</div>'
+   +'<div class="row"><input id="g" type="text" inputmode="'+(q.type==='text'?'text':isInt(q)?'numeric':'decimal')+'" autocomplete="off" enterkeyhint="done" placeholder="'+(q.year?'Upiši godinu':q.type==='text'?'Upiši odgovor':'Tvoj odgovor')+'" aria-label="Tvoj odgovor">'+(q.unit?'<span class="unit">'+q.unit+'</span>':'')+'</div>'
    +'<button class="btn" id="ok">Potvrdi odgovor</button><p class="err" id="err" role="alert"></p>';
   $('ok').onclick=()=>submit();
   $('g').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();submit()}};
@@ -729,6 +729,18 @@ window.sprintStats=(extra,miniExtra)=>{
    +'<h3>Odgovori po metrima</h3>'+tbl([100,80,50,30,10,0].map(m=>{const c=all.filter(v=>v===m).length;return row(shoeSvg(m,40)+' <span style="color:var(--t'+m+')">■</span> '+m+' m',c+' ('+(all.length?Math.round(c/all.length*100):0)+' %)')}).join(''))
    +'<h3>Mini igra: bacanje kugle</h3>'+tbl(row('Odigranih dana',mini.length)+row('Pogođeni rekorderi i odgovori',hit+' od '+n)+row('Uspješnost',(n?Math.round(hit/n*100):0)+' %')+row('Savršene igre (4/4)',mini.filter(x=>x.ok===4).length)+row('Najdalji hitac',String(Math.max(0,...mini.map(x=>x.m))).replace('.',',')+' m'));
 };
+/* Posebna stranica statistike: vlastiti gumb, radi i bez prijave. */
+window.openStats=async()=>{
+  let page=$('statpage');
+  if(!page){page=document.createElement('div');page.id='statpage';page.style.cssText='position:fixed;inset:0;z-index:1000001;overflow:auto;background:#14123a;color:#fff;padding:20px';document.body.appendChild(page)}
+  page.style.display='block';
+  const paint=(days,mini,note)=>{page.innerHTML='<div style="max-width:520px;margin:auto"><button class="btn" id="stback">← Natrag</button><h2>Moja statistika</h2><p>'+note+'</p>'+window.sprintStats(days,mini)+'</div>';$('stback').onclick=()=>page.style.display='none'};
+  paint({}, {}, 'Učitavanje podataka s profila…');
+  let s={days:{},mini:{},note:'Prikazani su rezultati s ovog uređaja. Prijavi se za spremanje na profil.'};
+  try{if(window.SprintData?.getStats)s=await window.SprintData.getStats()}catch(e){console.warn(e);s.note='Podaci s profila trenutačno nisu dostupni.'}
+  paint(s.days,s.mini,s.note);
+};
+const sb=document.createElement('button');sb.type='button';sb.textContent='📊 Statistika';sb.style.cssText='position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:999998;padding:10px 14px;border:2px solid #14123a;background:#ffc93c;color:#14123a;font-weight:700;cursor:pointer';sb.onclick=window.openStats;document.body.appendChild(sb);
 async function initAccount(){
   if(typeof claude==='undefined')return;
   try{

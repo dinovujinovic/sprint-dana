@@ -118,38 +118,27 @@
     rows.forEach(r => miniSynced.add(currentUser.id + r.key));
   }
 
-  async function showStats() {
-    say("Učitavanje statistike...");
+  async function getStats() {
     const days = {}, mini = {};
-    let miniError = false;
-    if (currentUser) {
-      await syncDailyResult();
-      await syncMini();
-      const res = await db.from("mini_results")
-        .select("game_date,correct,total,meters")
-        .eq("user_id", currentUser.id);
-      miniError = !!res.error;
-      (res.data || []).forEach(r => {
-        mini[r.game_date] = { ok: r.correct, n: r.total, m: Number(r.meters) };
-      });
-      const { data, error } = await db.from("daily_results")
-        .select("game_date,answers")
-        .eq("user_id", currentUser.id);
-      if (error) console.error("Statistika:", error.message);
-      (data || []).forEach(row => {
-        if (Array.isArray(row.answers)) days[row.game_date] = { r: row.answers.map(a => Number(a.m) || 0) };
-      });
-    }
-    content.innerHTML = window.sprintStats(days, mini) +
-      '<p class="sd-muted">' + (!currentUser ? "Prijavi se kako bi se statistika spremala na profil." :
-        miniError ? "Statistika mini igre trenutačno se ne može učitati s računa." :
-        "Statistika je spremljena na tvom profilu. Kod mini igre broji se prvi pokušaj dana.") + '</p>' +
-      '<button class="sd-primary" id="sd-back">← Natrag na profil</button>';
-    document.getElementById("sd-back").onclick = () => { say(""); render(); };
-    say("");
+    const { data: auth } = await db.auth.getSession();
+    currentUser = auth.session?.user || null;
+    if (!currentUser) return { days, mini, note: "Prikazani su rezultati s ovog uređaja. Prijavi se za spremanje na profil." };
+
+    await syncDailyResult();
+    await syncMini();
+    const daily = await db.from("daily_results").select("game_date,answers").eq("user_id", currentUser.id);
+    const shot = await db.from("mini_results").select("game_date,correct,total,meters").eq("user_id", currentUser.id);
+    (daily.data || []).forEach(r => {
+      if (Array.isArray(r.answers)) days[r.game_date] = { r: r.answers.map(x => Number(x.m) || 0) };
+    });
+    (shot.data || []).forEach(r => {
+      mini[r.game_date] = { ok: r.correct, n: r.total, m: Number(r.meters) };
+    });
+    const failed = daily.error || shot.error;
+    return { days, mini, note: failed ? "Dio podataka s profila nije učitan: " + failed.message : "Statistika s tvog profila." };
   }
 
-  document.getElementById("sd-stats").onclick = showStats;
+  document.getElementById("sd-stats").onclick = () => { hide(); window.openStats(); };
 
   function renderLogin() {
     content.innerHTML = `
@@ -550,6 +539,7 @@
   // Javni API koji index.html koristi za crtanje Gaussove krivulje.
   window.SprintData = Object.assign(window.SprintData || {}, {
     getTodayScores,
+    getStats,
     syncDailyResult
   });
 
