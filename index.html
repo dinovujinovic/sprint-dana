@@ -248,7 +248,7 @@ input,textarea{font-weight:400;font-size:28px;background:#0d0b2b;border-color:va
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./sprint-dana-supabase.js?v=3"></script>
+<script src="./sprint-dana-supabase.js?v=4"></script>
 <script>
 (async function(){
   let SPORTS_DATABASE;
@@ -718,16 +718,17 @@ const last7=Array.from({length:7},(_,i)=>{const d=new Date(now);d.setDate(now.ge
 function localDays(){const d={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('sprint-dana:')){const v=JSON.parse(localStorage.getItem(k));if(v&&v.res&&v.res.length)d[k.slice(12)]={r:v.res.map(x=>x.m),t:v.res.reduce((a,x)=>a+x.m,0)}}}}catch(e){}return d}
 const allDays=()=>Object.assign({},ACC.me.days,localDays());
 /* Stranica statistike (prikazuje se unutar profila). extra = dani spremljeni na računu. */
-window.sprintStats=(extra,miniExtra)=>{
-  const days=Object.values(Object.assign({},extra,localDays())),all=days.flatMap(d=>d.r),byDate={};
-  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('sprint-mini:'))byDate[k.slice(12)]=JSON.parse(localStorage.getItem(k))}}catch(e){}
-  const mini=Object.values(Object.assign(byDate,miniExtra));
-  const sum=a=>a.reduce((x,y)=>x+y,0),row=(a,b)=>'<tr><td>'+a+'</td><td style="text-align:right"><b>'+b+'</b></td></tr>';
-  const tbl=r=>'<table style="width:100%;border-spacing:0 6px">'+r+'</table>';
-  const hit=sum(mini.map(x=>x.ok)),n=sum(mini.map(x=>x.n));
-  return '<h3>Dnevna utrka</h3>'+tbl(row('Odigranih dana',days.length)+row('Odgovorenih pitanja',all.length)+row('Ukupno metara',sum(all)+' m')+row('Najbolji dan',Math.max(0,...days.map(d=>sum(d.r)))+' m')+row('Prosjek po danu',(days.length?Math.round(sum(all)/days.length):0)+' m'))
-   +'<h3>Odgovori po metrima</h3>'+tbl([100,80,50,30,10,0].map(m=>{const c=all.filter(v=>v===m).length;return row(shoeSvg(m,40)+' <span style="color:var(--t'+m+')">■</span> '+m+' m',c+' ('+(all.length?Math.round(c/all.length*100):0)+' %)')}).join(''))
-   +'<h3>Mini igra: bacanje kugle</h3>'+tbl(row('Odigranih dana',mini.length)+row('Pogođeni rekorderi i odgovori',hit+' od '+n)+row('Uspješnost',(n?Math.round(hit/n*100):0)+' %')+row('Savršene igre (4/4)',mini.filter(x=>x.ok===4).length)+row('Najdalji hitac',String(Math.max(0,...mini.map(x=>x.m))).replace('.',',')+' m'));
+window.sprintStats=(extra,gamesExtra)=>{
+  const days=Object.values(Object.assign({},extra,localDays())),all=days.flatMap(d=>d.r),games=Object.values(Object.assign(window.shotGames(),gamesExtra));
+  const sum=a=>a.reduce((x,y)=>x+y,0),pct=(a,b)=>b?Math.round(a/b*100):0,num=v=>v.toLocaleString('hr-HR');
+  const box='background:#23204f;border:2px solid #3b3774;padding:12px;';
+  const cards=list=>'<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">'+list.map(c=>'<div style="'+box+'text-align:center"><div style="font-size:28px;font-weight:700;color:#ffc93c">'+c[1]+'</div><div style="font-size:13px;color:#c9c7ee">'+c[0]+'</div></div>').join('')+'</div>';
+  const title=t=>'<h3 style="margin:22px 0 10px">'+t+'</h3>';
+  const bars=[100,80,50,30,10,0].map(m=>{const c=all.filter(v=>v===m).length;return '<div style="display:flex;align-items:center;gap:8px;margin:9px 0">'+shoeSvg(m,40)+'<b style="width:60px;flex:none;white-space:nowrap">'+m+' m</b><div style="flex:1;height:14px;background:#14123a"><div style="height:100%;width:'+pct(c,all.length)+'%;background:var(--t'+m+')"></div></div><span style="width:72px;text-align:right;font-size:13px">'+c+' · '+pct(c,all.length)+' %</span></div>'}).join('');
+  const hit=sum(games.map(x=>x.ok)),n=sum(games.map(x=>x.n));
+  return title('🏃 Dnevna utrka')+cards([['Odigranih dana',days.length],['Ukupno metara',num(sum(all))],['Najbolji dan',Math.max(0,...days.map(d=>sum(d.r)))+' m'],['Prosjek po danu',(days.length?Math.round(sum(all)/days.length):0)+' m']])
+   +title('👟 Odgovori po metrima')+'<div style="'+box+'">'+bars+'</div>'
+   +title('🏆 Mini igra: bacanje kugle')+cards([['Odigranih igara',games.length],['Pogođeni rekorderi',hit+' / '+n],['Uspješnost',pct(hit,n)+' %'],['Savršene igre (4/4)',games.filter(x=>x.ok===4).length],['Najdalji hitac',num(Math.max(0,...games.map(x=>x.m)))+' m'],['Prosječni hitac',num(games.length?Math.round(sum(games.map(x=>x.m))/games.length*10)/10:0)+' m']]);
 };
 /* Posebna stranica statistike: vlastiti gumb, radi i bez prijave. */
 window.openStats=async()=>{
@@ -861,9 +862,28 @@ $('ipbtn').onclick=()=>{if(!$('acct').hidden){$('acct').hidden=true;acctToMain()
 $('mbtn').onclick=showMenu;
 /* ===== MINI IGRA: BACANJE KUGLE (4 dnevna pitanja iz baze; točan odgovor je valjano bacanje) ===== */
 const SG={q:[],i:0,res:[],busy:false,tk:0,seconds:20,startedAt:0,clock:0},SGX=84,SGK=13.5,shuf=a=>a.slice().sort(()=>Math.random()-.5),cm=v=>String(v).replace('.',',');
+/* Svaka igra uzima 4 nova pitanja; ponavljanje tek kad se potroše sva. */
+function drawShot(){
+  let seen=[];try{seen=JSON.parse(localStorage.getItem('sprint-shot-seen'))||[]}catch(e){}
+  let free=SPORTS_DATABASE.mini.filter(x=>!seen.includes(x.q));
+  if(free.length<4){seen=[];free=SPORTS_DATABASE.mini}
+  const pick=[],answers=new Set();
+  for(const x of shuffle(free)){if(pick.length<4&&!answers.has(x.a)){pick.push(x);answers.add(x.a)}}
+  for(const x of free){if(pick.length<4&&!pick.includes(x))pick.push(x)}
+  try{localStorage.setItem('sprint-shot-seen',JSON.stringify(seen.concat(pick.map(x=>x.q))))}catch(e){}
+  return pick;
+}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* Sve odigrane mini igre (stariji dnevni zapisi se preuzimaju). */
+window.shotGames=()=>{
+  const all={};
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('sprint-mini:'))all['d'+k.slice(12)]=JSON.parse(localStorage.getItem(k))}
+    Object.assign(all,JSON.parse(localStorage.getItem('sprint-shot-games'))||{})}catch(e){}
+  return all;
+};
 function startShot(){
   MODE='shot';TON=false;clearInterval(tmr);clearInterval(SG.clock);RP=null;if(raf){cancelAnimationFrame(raf);raf=0}
-  SG.q=rotate(SPORTS_DATABASE.mini,4,'mini').map(r=>({t:r.q,a:r.a,o:shuf([r.a].concat(r.wrong))}));SG.i=0;SG.res=[];SG.total=0;SG.busy=false;SG.tk++;
+  SG.saved=false;SG.q=drawShot().map(r=>({t:r.q,a:r.a,o:shuf([r.a].concat(r.wrong))}));SG.i=0;SG.res=[];SG.total=0;SG.busy=false;SG.tk++;
   $('gtitle').textContent='Bacanje kugle';$('date').textContent='4 pitanja: točan odgovor unutar 4 sekunde nosi 7 m, a nakon toga se postupno smanjuje';
   $('mini').style.display='none';document.querySelector('.meter').style.display='none';
   $('pips').innerHTML='<i class="pip"></i>'.repeat(4);$('pips').style.gap='';
@@ -934,7 +954,7 @@ function shotThrow(){
 function shotDone(){
   clearInterval(SG.clock);
   const m=SG.total,ok=SG.res.filter(r=>r.ok).length;
-  try{const k='sprint-mini:'+KEY;if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify({ok,n:SG.res.length,m}))}catch(e){}
+  if(!SG.saved){SG.saved=true;try{const g=JSON.parse(localStorage.getItem('sprint-shot-games'))||{};g[Date.now().toString(36)+Math.random().toString(36).slice(2,7)]={ok,n:SG.res.length,m};localStorage.setItem('sprint-shot-games',JSON.stringify(g))}catch(e){}}
   $('card').innerHTML=(m>23.56?'<p class="rec" role="status">🏆 Oboren je svjetski rekord!</p>':'')+'<p class="mute">Mini igra je završena</p><h2>'+(m?'Kugla je doletjela do '+cm(m)+' m':'Prekršaj: kugla nije doletjela daleko')+'</h2><p class="mute">'+ok+' od 4 točna odgovora. Točan odgovor unutar 4 sekunde nosi 7 m, a nakon toga se postupno smanjuje. Vrijeme za odgovor je 20 sekundi.</p><ol class="rev">'
    +SG.q.map((q,i)=>{const r=SG.res[i];return '<li><div class="rq">'+(i+1)+'. '+esc(q.t)+'</div><div>Tvoj odgovor: <b>'+esc(r.pick)+'</b> '+(r.ok?'(+'+cm(r.meters)+' m; '+String(r.elapsed).replace('.',',')+' s)':'(0 m), točno: '+esc(q.a))+'</div></li>'}).join('')
    +'</ol><button class="btn" id="sagain" style="margin-top:14px">Igraj ponovno</button><button class="ghost" id="sreplay">Ponovi animaciju bacanja</button><button class="ghost" id="smenu">Izbornik</button>';

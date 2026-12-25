@@ -99,23 +99,16 @@
 
   const miniSynced = new Set();
   async function syncMini() {
-    if (!currentUser) return;
-    const rows = [];
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (!key.startsWith("sprint-mini:") || miniSynced.has(currentUser.id + key)) continue;
-      try {
-        const v = JSON.parse(localStorage.getItem(key));
-        rows.push({ key, data: { user_id: currentUser.id, game_date: key.slice(12),
-          correct: v.ok, total: v.n, meters: v.m } });
-      } catch {}
-    }
+    if (!currentUser || !window.shotGames) return;
+    const user = currentUser.id;
+    const rows = Object.entries(window.shotGames())
+      .filter(([id]) => !miniSynced.has(user + id))
+      .map(([id, g]) => ({ user_id: user, id, correct: g.ok, total: g.n, meters: g.m }));
     if (!rows.length) return;
-    // Vrijedi prvi pokušaj dana: postojeći zapis se ne prepisuje.
-    const { error } = await db.from("mini_results").upsert(rows.map(r => r.data),
-      { onConflict: "user_id,game_date", ignoreDuplicates: true });
+    const { error } = await db.from("mini_games").upsert(rows,
+      { onConflict: "user_id,id", ignoreDuplicates: true });
     if (error) return console.error("Mini igra nije spremljena:", error.message);
-    rows.forEach(r => miniSynced.add(currentUser.id + r.key));
+    rows.forEach(r => miniSynced.add(user + r.id));
   }
 
   async function getStats() {
@@ -127,12 +120,12 @@
     await syncDailyResult();
     await syncMini();
     const daily = await db.from("daily_results").select("game_date,answers").eq("user_id", currentUser.id);
-    const shot = await db.from("mini_results").select("game_date,correct,total,meters").eq("user_id", currentUser.id);
+    const shot = await db.from("mini_games").select("id,correct,total,meters").eq("user_id", currentUser.id);
     (daily.data || []).forEach(r => {
       if (Array.isArray(r.answers)) days[r.game_date] = { r: r.answers.map(x => Number(x.m) || 0) };
     });
     (shot.data || []).forEach(r => {
-      mini[r.game_date] = { ok: r.correct, n: r.total, m: Number(r.meters) };
+      mini[r.id] = { ok: r.correct, n: r.total, m: Number(r.meters) };
     });
     const failed = daily.error || shot.error;
     return { days, mini, note: failed ? "Dio podataka s profila nije učitan: " + failed.message : "Statistika s tvog profila." };
